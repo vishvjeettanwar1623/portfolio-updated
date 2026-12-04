@@ -3,8 +3,15 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence, useMotionValue, useSpring } from "framer-motion";
-import { WavyBackground } from "@/components/ui/wavy-background";
 import { Github, Linkedin, Twitter, Mail, ArrowUpRight } from "lucide-react";
+
+function LeetCodeLogo({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0zm-2.869 14.534c-.77 0-1.396.618-1.396 1.381 0 .763.626 1.38 1.396 1.38h9.177c.77 0 1.396-.617 1.396-1.38 0-.763-.626-1.381-1.396-1.381h-9.177z" />
+    </svg>
+  );
+}
 import {
   TextStaggerHover,
   TextStaggerHoverActive,
@@ -12,7 +19,6 @@ import {
 } from "@/components/ui/text-stagger-hover";
 import { LoopingWords } from "@/components/ui/looping-words-with-gsap";
 import { SITE_CONFIG } from "@/config/site";
-import { emitPortfolioEvent } from "@/lib/events";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -54,8 +60,14 @@ export function Footer() {
       image: "/assets/socials/twitter.png",
     },
     {
+      name: SITE_CONFIG.socials.leetcode.label,
+      href: SITE_CONFIG.socials.leetcode.href,
+      icon: <LeetCodeLogo className="w-5 h-5" />,
+      image: "/assets/socials/leetcode.svg",
+    },
+    {
       name: "Email me",
-      href: `mailto:${SITE_CONFIG.email}`,
+      href: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(SITE_CONFIG.email)}`,
       icon: <Mail className="w-5 h-5" />,
       image: "/assets/socials/email_card.png",
     },
@@ -67,8 +79,6 @@ export function Footer() {
       onMouseMove={handleMouseMove}
       className="relative border-t border-foreground/10 bg-background transition-colors duration-400 overflow-visible min-h-[520px] flex flex-col justify-between py-16 md:py-24"
     >
-      <WavyBackground />
-
       <AnimatePresence>
         {activeSocial && (
           <motion.div
@@ -113,9 +123,9 @@ export function Footer() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-row flex-nowrap items-center justify-center gap-1 sm:gap-2 md:gap-3 max-w-full overflow-hidden"
+            className="flex flex-wrap items-center justify-center gap-2 md:gap-3 max-w-full"
           >
-            <span className="text-xs sm:text-base md:text-xl lg:text-2xl xl:text-3xl font-black uppercase font-[family-name:var(--font-audiowide)] tracking-tight text-night-2 dark:text-fog whitespace-nowrap select-none flex-shrink-0">
+            <span className="text-sm sm:text-base md:text-xl lg:text-2xl xl:text-3xl font-black uppercase font-[family-name:var(--font-audiowide)] tracking-tight text-fog select-none flex-shrink-0">
               CURRENTLY DOING SOMETHING
             </span>
 
@@ -142,7 +152,7 @@ export function Footer() {
               viewport={{ once: true }}
               transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
             >
-              <TextStaggerHover as="h2" className="text-2xl md:text-3xl font-bold text-night-2 dark:text-fog font-[family-name:var(--font-audiowide)] tracking-tight whitespace-nowrap cursor-pointer">
+              <TextStaggerHover as="h2" className="text-2xl md:text-3xl font-bold text-fog font-[family-name:var(--font-audiowide)] tracking-tight cursor-pointer">
                 <TextStaggerHoverActive animation="top">
                   {SITE_CONFIG.name}
                 </TextStaggerHoverActive>
@@ -156,7 +166,7 @@ export function Footer() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.7, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="text-gunmetal dark:text-fog/80 text-sm md:text-base max-w-md font-light leading-relaxed"
+              className="text-fog/80 text-sm md:text-base max-w-md font-light leading-relaxed"
             >
               {SITE_CONFIG.tagline}
             </motion.p>
@@ -168,7 +178,7 @@ export function Footer() {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.7, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="text-xs font-mono tracking-widest uppercase text-gunmetal dark:text-fog/70"
+              className="text-xs font-mono tracking-widest uppercase text-fog/75"
             >
               Find me online
             </motion.span>
@@ -197,12 +207,6 @@ export function Footer() {
                   }
                   onMouseLeave={() => setActiveSocial(null)}
                   className="relative p-3.5 rounded-2xl bg-foreground/5 border border-foreground/15 text-foreground hover:bg-foreground hover:text-background hover:border-foreground transition-colors duration-300 shadow-md group overflow-visible cursor-pointer"
-                  onClick={(e) => {
-                    if (social.name === "Email me") {
-                      e.preventDefault();
-                      emitPortfolioEvent("open_contact_pass");
-                    }
-                  }}
                 >
                   <motion.div className="group-hover:rotate-12 group-hover:scale-110 transition-transform duration-300">
                     {social.icon}
