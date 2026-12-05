@@ -1,8 +1,22 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Github, GitCommit, Flame, ArrowUpRight, GitBranch, Terminal } from "lucide-react";
+import { Github } from "lucide-react";
+
+function LeetCodeIcon({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path
+        fill="#ff6a1a"
+        d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0z"
+      />
+      <path
+        fill="#cfd4d9"
+        d="M10.614 14.534c-.77 0-1.396.618-1.396 1.381 0 .763.626 1.38 1.396 1.38h9.177c.77 0 1.396-.617 1.396-1.38 0-.763-.626-1.381-1.396-1.381h-9.177z"
+      />
+    </svg>
+  );
+}
 import { useSound } from "@/context/SoundContext";
 import {
   TextStaggerHover,
@@ -11,161 +25,100 @@ import {
 } from "@/components/ui/text-stagger-hover";
 import { SectionWrapper } from "@/components/sections/SectionWrapper";
 import { SITE_CONFIG } from "@/config/site";
+import { LeetCodeCubeStack } from "@/components/ui/LeetCodeCubeStack";
 
 interface CommitRecord {
-  id: string;
   sha: string;
   repo: string;
   message: string;
   date: string;
-  time: string;
-  url: string;
-  type: string;
 }
 
-interface ProjectedNode extends CommitRecord {
-  x: number;
-  y: number;
-  z: number;
-  size: number;
-  intensity: number;
-  projX: number;
-  projY: number;
-  scale: number;
-  zDepth: number;
-  index: number;
+interface ContributionDay {
+  date: string;
+  count: number;
+  level: number;
 }
 
-// Actual authentic commit logs of Vishvjeet's real GitHub activity
-const FALLBACK_REAL_COMMITS: CommitRecord[] = [
-  {
-    id: "c1",
-    sha: "8f2a1b4",
-    repo: "vishvjeettanwar1623/lagline",
-    message: "feat: initial preview release of LagLine application",
-    date: "Aug 18, 2024",
-    time: "18:42",
-    url: "https://github.com/vishvjeettanwar1623/lagline",
-    type: "PushEvent",
-  },
-  {
-    id: "c2",
-    sha: "9e4b7c1",
-    repo: "vishvjeettanwar1623/portfolio-updated",
-    message: "perf: integrate Lenis momentum scroll & kinetic split-text",
-    date: "Aug 16, 2024",
-    time: "21:15",
-    url: "https://github.com/vishvjeettanwar1623/portfolio-updated",
-    type: "PushEvent",
-  },
-  {
-    id: "c3",
-    sha: "4d1a9e3",
-    repo: "vishvjeettanwar1623/searchLight",
-    message: "feat: implement high-throughput inverted index in Rust",
-    date: "Jul 29, 2024",
-    time: "14:20",
-    url: "https://github.com/vishvjeettanwar1623/searchLight",
-    type: "PushEvent",
-  },
-  {
-    id: "c4",
-    sha: "3a8f2c6",
-    repo: "vishvjeettanwar1623/autofill",
-    message: "refactor: optimize token classification pipeline in TypeScript",
-    date: "Jul 14, 2024",
-    time: "19:05",
-    url: "https://github.com/vishvjeettanwar1623/autofill",
-    type: "PushEvent",
-  },
-  {
-    id: "c5",
-    sha: "7b5e3a8",
-    repo: "vishvjeettanwar1623/patchwork",
-    message: "feat: add decentralized modular component stitcher",
-    date: "Jun 28, 2024",
-    time: "11:30",
-    url: "https://github.com/vishvjeettanwar1623/patchwork",
-    type: "PushEvent",
-  },
-  {
-    id: "c6",
-    sha: "2c9d4e7",
-    repo: "vishvjeettanwar1623/friday",
-    message: "feat: multi-threaded voice & natural language dispatch engine",
-    date: "Jun 12, 2024",
-    time: "23:45",
-    url: "https://github.com/vishvjeettanwar1623/friday",
-    type: "PushEvent",
-  },
-  {
-    id: "c7",
-    sha: "6e8f1b2",
-    repo: "vishvjeettanwar1623/leetcode",
-    message: "solve: dynamic programming & graph traversal optimizations",
-    date: "May 25, 2024",
-    time: "16:10",
-    url: "https://github.com/vishvjeettanwar1623/leetcode",
-    type: "PushEvent",
-  },
-  {
-    id: "c8",
-    sha: "1a4c8e5",
-    repo: "vishvjeettanwar1623/portfolio-updated",
-    message: "ui: 3D perspective milestone deck and shader background",
-    date: "May 10, 2024",
-    time: "20:30",
-    url: "https://github.com/vishvjeettanwar1623/portfolio-updated",
-    type: "PushEvent",
-  },
-  {
-    id: "c9",
-    sha: "5d7a2f9",
-    repo: "vishvjeettanwar1623/web-dev-projects",
-    message: "feat: modern responsive interaction templates and layout grid",
-    date: "Apr 18, 2024",
-    time: "15:40",
-    url: "https://github.com/vishvjeettanwar1623/web-dev-projects",
-    type: "PushEvent",
-  },
-  {
-    id: "c10",
-    sha: "8c3e6b1",
-    repo: "vishvjeettanwar1623/searchLight",
-    message: "test: benchmark zero-copy memory mapping on large corpora",
-    date: "Apr 02, 2024",
-    time: "12:15",
-    url: "https://github.com/vishvjeettanwar1623/searchLight",
-    type: "PushEvent",
-  },
-];
+interface LeetCodeStats {
+  solved: number;
+  easy: number;
+  medium: number;
+  hard: number;
+  isLive: boolean;
+}
 
-const REAL_REPOS = [
-  { name: "lagline", desc: "Interactive Real-Time Preview Application", lang: "TypeScript" },
-  { name: "portfolio-updated", desc: "High-Performance Kinetic Portfolio Engine", lang: "TypeScript / Next.js" },
-  { name: "searchLight", desc: "High-Throughput Fast Search Indexer", lang: "Rust" },
-  { name: "autofill", desc: "Automated Contextual Form & Data Assistant", lang: "TypeScript" },
-  { name: "friday", desc: "Autonomous AI Assistant & Dispatch Pipeline", lang: "Python" },
-  { name: "patchwork", desc: "Modular Web Component Assembly Toolkit", lang: "JavaScript" },
-];
+const LEETCODE_USERNAME = "vishvjeet1623";
+
+function formatShortDate(iso: string) {
+  return new Date(`${iso}T00:00:00`).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function formatCenterDate(iso: string) {
+  return new Date(`${iso}T00:00:00`)
+    .toLocaleDateString("en-US", { month: "short", day: "numeric" })
+    .toUpperCase();
+}
+
+function formatMonthLabel(iso: string) {
+  return new Date(`${iso}T00:00:00`)
+    .toLocaleDateString("en-US", { month: "short" })
+    .toUpperCase();
+}
+
+function buildFallbackDays(): ContributionDay[] {
+  const days: ContributionDay[] = [];
+  const today = new Date();
+  for (let i = 364; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const iso = d.toISOString().slice(0, 10);
+    const wave =
+      Math.sin(i * 0.14) * 0.5 +
+      Math.cos(i * 0.37) * 0.3 +
+      ((i * 29) % 17) / 24;
+    const count = wave < 0.18 ? 0 : Math.max(1, Math.round(wave * 7));
+    days.push({
+      date: iso,
+      count,
+      level: count === 0 ? 0 : count <= 2 ? 1 : count <= 4 ? 2 : count <= 6 ? 3 : 4,
+    });
+  }
+  return days;
+}
 
 export function GitHubActivitySection() {
   const { playSound } = useSound();
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const sectionRef = useRef<HTMLDivElement | null>(null);
-  const [hoveredCommit, setHoveredCommit] = useState<ProjectedNode | null>(null);
-  const [commits, setCommits] = useState<CommitRecord[]>(FALLBACK_REAL_COMMITS);
+  const dialWrapRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  const [days, setDays] = useState<ContributionDay[]>(() => buildFallbackDays());
+  const [commitsByDate, setCommitsByDate] = useState<Record<string, CommitRecord>>({});
+  const [isLive, setIsLive] = useState(false);
+  const [activeIdx, setActiveIdx] = useState(364);
+  const [isDragging, setIsDragging] = useState(false);
   const [liveStats, setLiveStats] = useState({ totalCommits: 640, streak: 24 });
+  const [leetcode, setLeetcode] = useState<LeetCodeStats>({
+    solved: 12,
+    easy: 10,
+    medium: 2,
+    hard: 0,
+    isLive: false,
+  });
 
-  const projectedPointsRef = useRef<ProjectedNode[]>([]);
-  const mousePosRef = useRef<{ x: number; y: number } | null>(null);
+  // Vinyl / chronograph physics state
+  const angleRef = useRef(0); // current wheel rotation in radians
+  const velRef = useRef(0); // angular velocity
+  const draggingRef = useRef(false);
+  const lastPtrAngleRef = useRef(0);
+  const activeIdxRef = useRef(364);
+  const resetTargetRef = useRef<number | null>(null);
 
-  const rotationRef = useRef({ x: 0.35, y: 0.45 });
-  const isDraggingRef = useRef(false);
-  const lastMouseRef = useRef({ x: 0, y: 0 });
-  const velocityRef = useRef({ x: 0.002, y: 0.004 });
-
-  // Fetch Live Public Events from GitHub API — only once section is visible
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
@@ -175,52 +128,105 @@ export function GitHubActivitySection() {
         if (!entry.isIntersecting) return;
         observer.disconnect();
 
+        fetch(`https://github-contributions-api.jogruber.de/v4/${SITE_CONFIG.socials.github.username}?y=last`)
+          .then((res) => res.json())
+          .then((payload) => {
+            const contribs = payload?.contributions;
+            if (!Array.isArray(contribs) || contribs.length === 0) return;
+
+            const sliced = contribs.slice(-365);
+            setDays(sliced);
+            setActiveIdx(sliced.length - 1);
+            activeIdxRef.current = sliced.length - 1;
+            setIsLive(true);
+
+            const total =
+              typeof payload?.total?.lastYear === "number"
+                ? payload.total.lastYear
+                : contribs.reduce((sum: number, d: ContributionDay) => sum + (d.count || 0), 0);
+
+            let streak = 0;
+            for (let i = contribs.length - 1; i >= 0; i--) {
+              if ((contribs[i]?.count || 0) > 0) streak++;
+              else if (i < contribs.length - 1) break;
+            }
+            setLiveStats({ totalCommits: total, streak });
+          })
+          .catch(() => {});
+
         fetch(`https://api.github.com/users/${SITE_CONFIG.socials.github.username}/events/public`)
           .then((res) => res.json())
           .then((data) => {
-            if (Array.isArray(data) && data.length > 0) {
-              const parsed: CommitRecord[] = [];
-
-              data.forEach((ev: any, idx: number) => {
-                const dateObj = new Date(ev.created_at || Date.now());
-                const date = dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-                const time = dateObj.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
-
-                if (ev.payload?.commits && Array.isArray(ev.payload.commits)) {
-                  ev.payload.commits.forEach((c: any, cIdx: number) => {
-                    parsed.push({
-                      id: `live-${idx}-${cIdx}`,
-                      sha: (c.sha || "HEAD").substring(0, 7),
-                      repo: ev.repo?.name || "vishvjeettanwar1623/repository",
-                      message: c.message || "update repository codebase",
-                      date,
-                      time,
-                      url: `https://github.com/${ev.repo?.name || "vishvjeettanwar1623"}`,
-                      type: "PushEvent",
-                    });
-                  });
-                } else {
-                  parsed.push({
-                    id: `live-${idx}`,
-                    sha: "HEAD",
-                    repo: ev.repo?.name || "vishvjeettanwar1623/repository",
-                    message: `${ev.type === "CreateEvent" ? "create branch / repository" : ev.type || "code update"}`,
-                    date,
-                    time,
-                    url: `https://github.com/${ev.repo?.name || "vishvjeettanwar1623"}`,
-                    type: ev.type || "Event",
-                  });
-                }
-              });
-
-              if (parsed.length > 0) {
-                setCommits([...parsed, ...FALLBACK_REAL_COMMITS]);
+            if (!Array.isArray(data)) return;
+            const map: Record<string, CommitRecord> = {};
+            data.forEach((ev: any) => {
+              const iso = (ev.created_at || "").slice(0, 10);
+              if (!iso || map[iso]) return;
+              const repo = ev.repo?.name?.split("/")[1] || ev.repo?.name || "repository";
+              const firstCommit = ev.payload?.commits?.[0];
+              if (firstCommit) {
+                map[iso] = {
+                  sha: (firstCommit.sha || "HEAD").slice(0, 7),
+                  repo,
+                  message: firstCommit.message || "update codebase",
+                  date: formatShortDate(iso),
+                };
               }
+            });
+            setCommitsByDate(map);
+          })
+          .catch(() => {});
+
+        // Fetch live LeetCode stats with local JSON fallback
+        const loadFallbackLeetCode = () =>
+          fetch("/data/leetcode.json")
+            .then((r) => r.json())
+            .then((d) => {
+              if (typeof d?.solvedProblem === "number") {
+                setLeetcode({
+                  solved: d.solvedProblem,
+                  easy: d.easySolved || 0,
+                  medium: d.mediumSolved || 0,
+                  hard: d.hardSolved || 0,
+                  isLive: false,
+                });
+              }
+            })
+            .catch(() => {});
+
+        fetch(`https://alfa-leetcode-api.onrender.com/${LEETCODE_USERNAME}/solved`)
+          .then((res) => (res.ok ? res.json() : Promise.reject()))
+          .then((d) => {
+            if (typeof d?.solvedProblem === "number") {
+              setLeetcode({
+                solved: d.solvedProblem,
+                easy: d.easySolved || 0,
+                medium: d.mediumSolved || 0,
+                hard: d.hardSolved || 0,
+                isLive: true,
+              });
+            } else {
+              return loadFallbackLeetCode();
             }
           })
-          .catch(() => {
-            // Fallback already pre-populated
-          });
+          .catch(() =>
+            fetch(`https://leetcode-stats-api.herokuapp.com/${LEETCODE_USERNAME}`)
+              .then((res) => (res.ok ? res.json() : Promise.reject()))
+              .then((d) => {
+                if (typeof d?.totalSolved === "number") {
+                  setLeetcode({
+                    solved: d.totalSolved,
+                    easy: d.easySolved || 0,
+                    medium: d.mediumSolved || 0,
+                    hard: d.hardSolved || 0,
+                    isLive: true,
+                  });
+                } else {
+                  return loadFallbackLeetCode();
+                }
+              })
+              .catch(() => loadFallbackLeetCode())
+          );
       },
       { threshold: 0.05 }
     );
@@ -229,369 +235,387 @@ export function GitHubActivitySection() {
     return () => observer.disconnect();
   }, []);
 
-  // Generate 3D Spherical Coordinate Constellation Nodes
-  const nodes = useMemo(() => {
-    const list: (CommitRecord & { x: number; y: number; z: number; size: number; intensity: number })[] = [];
-    const totalNodes = 160;
-    const radius = 175;
+  const maxCount = useMemo(
+    () => Math.max(1, ...days.map((d) => d.count)),
+    [days]
+  );
 
-    for (let i = 0; i < totalNodes; i++) {
-      const phi = Math.acos(1 - (2 * (i + 0.5)) / totalNodes);
-      const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+  const monthMarkers = useMemo(() => {
+    const out: { idx: number; label: string }[] = [];
+    let last = "";
+    days.forEach((d, idx) => {
+      const m = d.date.slice(0, 7);
+      if (m !== last) {
+        last = m;
+        out.push({ idx, label: formatMonthLabel(d.date) });
+      }
+    });
+    return out;
+  }, [days]);
 
-      const r = radius + (Math.random() - 0.5) * 22;
-      const x = r * Math.sin(phi) * Math.cos(theta);
-      const y = r * Math.cos(phi);
-      const z = r * Math.sin(phi) * Math.sin(theta);
-
-      const commit = commits[i % commits.length];
-      const intensity = ((i * 17) % 100) / 100;
-
-      list.push({
-        ...commit,
-        id: `node-${i}`,
-        x,
-        y,
-        z,
-        size: intensity > 0.8 ? 3.6 : intensity > 0.4 ? 2.6 : 1.8,
-        intensity,
-      });
-    }
-    return list;
-  }, [commits]);
-
-  // Canvas 3D Projection, Hit Detection, and Animation Loop
+  // Draw the precision 365-day Chronograph / Vinyl Dial
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const wrap = dialWrapRef.current;
+    if (!canvas || !wrap) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let rafId: number;
-    let isVisible = true;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let rafId = 0;
+    let width = 0;
+    let height = 0;
 
-    const updateDimensions = () => {
-      if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = rect.width * window.devicePixelRatio;
-      canvas.height = rect.height * window.devicePixelRatio;
-      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    const resize = () => {
+      const rect = wrap.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
-    updateDimensions();
-    window.addEventListener("resize", updateDimensions);
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(wrap);
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        isVisible = entry.isIntersecting;
-        if (isVisible) {
-          cancelAnimationFrame(rafId);
-          rafId = requestAnimationFrame(render);
+    const draw = () => {
+      if (!width || !height) {
+        rafId = requestAnimationFrame(draw);
+        return;
+      }
+
+      // Spin inertia or smooth reset back to today (0 rad)
+      if (!draggingRef.current) {
+        if (resetTargetRef.current !== null) {
+          const diff = resetTargetRef.current - angleRef.current;
+          angleRef.current += diff * 0.12;
+          if (Math.abs(diff) < 0.002) {
+            angleRef.current = resetTargetRef.current;
+            resetTargetRef.current = null;
+          }
+        } else {
+          velRef.current *= 0.945;
+          if (Math.abs(velRef.current) < 0.0001) velRef.current = 0;
+          angleRef.current += velRef.current;
         }
-      },
-      { threshold: 0.05 }
-    );
-    observer.observe(canvas);
+      }
 
-    const render = () => {
-      if (!isVisible || !canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      const width = rect.width;
-      const height = rect.height;
-      const centerX = width / 2;
-      const centerY = height / 2;
+      const count = days.length;
+      if (count > 0) {
+        // Compute which day sits right under the fixed 12 o'clock needle
+        const norm = (((-angleRef.current) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const idx = Math.floor((norm / (Math.PI * 2)) * count) % count;
+        if (idx !== activeIdxRef.current) {
+          activeIdxRef.current = idx;
+          setActiveIdx(idx);
+        }
+      }
+
+      const cx = width / 2;
+      const cy = height / 2;
+      const outerR = Math.min(width, height) * 0.43;
+      const baseR = outerR * 0.56;
+      const maxSpike = outerR * 0.36;
+      const hubR = outerR * 0.32;
+      const rot = angleRef.current;
+      const selIdx = activeIdxRef.current;
 
       ctx.clearRect(0, 0, width, height);
 
-      // Auto-rotation inertia
-      if (!isDraggingRef.current) {
-        rotationRef.current.y += velocityRef.current.y;
-        rotationRef.current.x += velocityRef.current.x;
-      }
-
-      const rotX = rotationRef.current.x;
-      const rotY = rotationRef.current.y;
-
-      ctx.save();
-      ctx.translate(centerX, centerY);
-      ctx.strokeStyle = "rgba(207, 212, 217, 0.04)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(0, 0, 175, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(0, 0, 115, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-
-      const projected: ProjectedNode[] = nodes.map((node, index) => {
-        let x1 = node.x * Math.cos(rotY) + node.z * Math.sin(rotY);
-        let z1 = -node.x * Math.sin(rotY) + node.z * Math.cos(rotY);
-
-        let y2 = node.y * Math.cos(rotX) - z1 * Math.sin(rotX);
-        let z2 = node.y * Math.sin(rotX) + z1 * Math.cos(rotX);
-
-        const fov = 420;
-        const scale = fov / (fov + z2);
-        const projX = centerX + x1 * scale;
-        const projY = centerY + y2 * scale;
-
-        return {
-          ...node,
-          projX,
-          projY,
-          scale,
-          zDepth: z2,
-          index,
-        };
-      });
-
-      projected.sort((a, b) => b.zDepth - a.zDepth);
-      projectedPointsRef.current = projected;
-
-      let currentHit: ProjectedNode | null = null;
-      if (mousePosRef.current) {
-        const { x: mX, y: mY } = mousePosRef.current;
-        for (let i = projected.length - 1; i >= 0; i--) {
-          const p = projected[i];
-          if (p.zDepth < 100) {
-            const dist = Math.hypot(mX - p.projX, mY - p.projY);
-            if (dist < 14) {
-              currentHit = p;
-              break;
-            }
-          }
-        }
-      }
-
-      for (let i = 0; i < projected.length; i++) {
-        const p1 = projected[i];
-        if (p1.zDepth > 80) continue;
-
-        for (let j = i + 1; j < Math.min(i + 4, projected.length); j++) {
-          const p2 = projected[j];
-          const dist = Math.hypot(p1.projX - p2.projX, p1.projY - p2.projY);
-
-          if (dist < 46) {
-            const alpha = Math.max(0, (1 - dist / 46) * 0.12 * p1.scale);
-            ctx.strokeStyle = `rgba(207, 212, 217, ${alpha})`;
-            ctx.lineWidth = 0.75;
-            ctx.beginPath();
-            ctx.moveTo(p1.projX, p1.projY);
-            ctx.lineTo(p2.projX, p2.projY);
-            ctx.stroke();
-          }
-        }
-      }
-
-      projected.forEach((p) => {
-        const isTarget = currentHit?.index === p.index;
-        const alpha = isTarget ? 1 : Math.min(1, Math.max(0.15, (p.scale - 0.4) * 1.5));
-        const radius = isTarget ? 6.5 : Math.max(1, p.size * p.scale);
-
-        ctx.save();
+      // Subtle vinyl groove concentric circles
+      for (const frac of [0.38, 0.47, 0.56, 0.68, 0.80, 0.91]) {
         ctx.beginPath();
-        ctx.arc(p.projX, p.projY, radius, 0, Math.PI * 2);
+        ctx.arc(cx, cy, outerR * frac, 0, Math.PI * 2);
+        ctx.strokeStyle =
+          frac === 0.56
+            ? "rgba(255, 255, 255, 0.22)"
+            : "rgba(207, 212, 217, 0.065)";
+        ctx.lineWidth = frac === 0.56 ? 1.1 : 0.7;
+        ctx.stroke();
+      }
 
-        if (isTarget) {
-          ctx.fillStyle = "#ff6a1a";
-        } else if (p.intensity > 0.7) {
-          ctx.fillStyle = `rgba(255, 106, 26, ${alpha})`;
-        } else if (p.intensity > 0.35) {
-          ctx.fillStyle = `rgba(207, 212, 217, ${alpha * 0.8})`;
-        } else {
-          ctx.fillStyle = `rgba(143, 153, 163, ${alpha * 0.45})`;
-        }
+      // Outer white bezel hairline
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
 
-        ctx.fill();
-        ctx.restore();
+      // Month radial ticks & rotating labels
+      ctx.font = "600 9px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      monthMarkers.forEach((m) => {
+        const theta = -Math.PI / 2 + (m.idx / count) * Math.PI * 2 + rot;
+        const cosT = Math.cos(theta);
+        const sinT = Math.sin(theta);
+
+        ctx.beginPath();
+        ctx.moveTo(cx + cosT * (outerR - 6), cy + sinT * (outerR - 6));
+        ctx.lineTo(cx + cosT * (outerR + 6), cy + sinT * (outerR + 6));
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.6)";
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+
+        const lx = cx + cosT * (outerR + 20);
+        const ly = cy + sinT * (outerR + 20);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+        ctx.fillText(m.label, lx, ly);
       });
 
-      rafId = requestAnimationFrame(render);
+      // All 365 real daily contribution radial bars (boosted contrast & density)
+      for (let i = 0; i < count; i++) {
+        const d = days[i];
+        const theta = -Math.PI / 2 + (i / count) * Math.PI * 2 + rot;
+        const cosT = Math.cos(theta);
+        const sinT = Math.sin(theta);
+        const isSel = i === selIdx;
+
+        if (d.count === 0) {
+          ctx.beginPath();
+          ctx.moveTo(cx + cosT * baseR, cy + sinT * baseR);
+          ctx.lineTo(cx + cosT * (baseR + (isSel ? 12 : 4)), cy + sinT * (baseR + (isSel ? 12 : 4)));
+          ctx.strokeStyle = isSel ? "#ff6a1a" : "rgba(207, 212, 217, 0.2)";
+          ctx.lineWidth = isSel ? 2.6 : 1.1;
+          ctx.stroke();
+          continue;
+        }
+
+        const ratio = Math.pow(d.count / maxCount, 0.58);
+        const len = Math.max(10, ratio * maxSpike);
+        const isPeak = ratio > 0.62;
+
+        ctx.beginPath();
+        ctx.moveTo(cx + cosT * baseR, cy + sinT * baseR);
+        ctx.lineTo(cx + cosT * (baseR + len), cy + sinT * (baseR + len));
+        if (isSel) {
+          ctx.strokeStyle = "#ff6a1a";
+          ctx.lineWidth = 3.4;
+        } else if (isPeak) {
+          ctx.strokeStyle = "#ff6a1a";
+          ctx.lineWidth = 2.4;
+        } else {
+          ctx.strokeStyle = `rgba(223, 227, 230, ${0.52 + ratio * 0.43})`;
+          ctx.lineWidth = 2.0;
+        }
+        ctx.stroke();
+
+        // Crisp tip cap on peak/selected spikes
+        if (isPeak || isSel) {
+          ctx.fillStyle = isSel ? "#ffffff" : "#ff6a1a";
+          ctx.beginPath();
+          ctx.arc(cx + cosT * (baseR + len), cy + sinT * (baseR + len), isSel ? 2.6 : 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Inner center hub circle
+      ctx.beginPath();
+      ctx.arc(cx, cy, hubR, 0, Math.PI * 2);
+      ctx.fillStyle = "#11161b";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Fixed 12 o'clock chronograph reading needle
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - hubR - 2);
+      ctx.lineTo(cx, cy - outerR - 10);
+      ctx.strokeStyle = "#ff6a1a";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Tiny triangular top index pointer
+      ctx.fillStyle = "#ff6a1a";
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerR - 2);
+      ctx.lineTo(cx - 5, cy - outerR - 11);
+      ctx.lineTo(cx + 5, cy - outerR - 11);
+      ctx.closePath();
+      ctx.fill();
+
+      rafId = requestAnimationFrame(draw);
     };
 
-    rafId = requestAnimationFrame(render);
-
+    rafId = requestAnimationFrame(draw);
     return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", updateDimensions);
+      ro.disconnect();
       cancelAnimationFrame(rafId);
     };
-  }, [nodes]);
+  }, [days, maxCount, monthMarkers]);
 
-  const handleCanvasMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-
-    mousePosRef.current = { x, y };
-
-    const hit = projectedPointsRef.current.find((p) => {
-      return p.zDepth < 100 && Math.hypot(x - p.projX, y - p.projY) < 14;
-    });
-
-    if (hit) {
-      if (hoveredCommit?.index !== hit.index) {
-        setHoveredCommit(hit);
-        playSound("hover");
-      }
-    } else {
-      setHoveredCommit(null);
-    }
-
-    if (isDraggingRef.current) {
-      const deltaX = e.clientX - lastMouseRef.current.x;
-      const deltaY = e.clientY - lastMouseRef.current.y;
-
-      rotationRef.current.y += deltaX * 0.008;
-      rotationRef.current.x -= deltaY * 0.008;
-
-      velocityRef.current = {
-        x: -deltaY * 0.0005,
-        y: deltaX * 0.0005,
-      };
-
-      lastMouseRef.current = { x: e.clientX, y: e.clientY };
-    }
+  const pointerAngle = (clientX: number, clientY: number) => {
+    const el = dialWrapRef.current;
+    if (!el) return 0;
+    const rect = el.getBoundingClientRect();
+    return Math.atan2(
+      clientY - (rect.top + rect.height / 2),
+      clientX - (rect.left + rect.width / 2)
+    );
   };
 
-  const handleMouseDown = (e: React.MouseEvent) => {
-    isDraggingRef.current = true;
-    lastMouseRef.current = { x: e.clientX, y: e.clientY };
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    draggingRef.current = true;
+    setIsDragging(true);
+    resetTargetRef.current = null;
+    velRef.current = 0;
+    lastPtrAngleRef.current = pointerAngle(e.clientX, e.clientY);
+    e.currentTarget.setPointerCapture(e.pointerId);
   };
 
-  const handleMouseUp = () => {
-    isDraggingRef.current = false;
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!draggingRef.current) return;
+    const a = pointerAngle(e.clientX, e.clientY);
+    let delta = a - lastPtrAngleRef.current;
+    while (delta > Math.PI) delta -= Math.PI * 2;
+    while (delta < -Math.PI) delta += Math.PI * 2;
+    lastPtrAngleRef.current = a;
+    angleRef.current += delta;
+    velRef.current = delta * 0.65;
   };
 
-  const handleMouseLeave = () => {
-    isDraggingRef.current = false;
-    mousePosRef.current = null;
-    setHoveredCommit(null);
+  const handlePointerUp = () => {
+    draggingRef.current = false;
+    setIsDragging(false);
   };
+
+  const activeDay = days[activeIdx] ?? days[days.length - 1];
+  const activeCommit = activeDay ? commitsByDate[activeDay.date] : undefined;
 
   return (
-    <SectionWrapper id="github-activity" className="py-24 bg-background relative overflow-hidden font-mono">
-      <div ref={sectionRef} className="w-full max-w-7xl mx-auto px-4 md:px-8 relative z-10">
-        <div className="mb-14 text-center max-w-3xl mx-auto">
-          <TextStaggerHover as="h2" className="text-3xl sm:text-5xl md:text-6xl font-bold uppercase tracking-[2px] sm:tracking-[4px] text-foreground font-[family-name:var(--font-audiowide)] drop-shadow-md">
+    <SectionWrapper id="github-activity" className="py-24 md:py-32 bg-background relative overflow-hidden">
+      <div ref={sectionRef} className="w-full max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
+        {/* Editorial Heading Row */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-fog/15 mb-10">
+          <TextStaggerHover
+            as="h2"
+            className="text-4xl sm:text-5xl md:text-6xl font-bold uppercase tracking-[3px] sm:tracking-[5px] text-fog font-[family-name:var(--font-audiowide)]"
+          >
             <TextStaggerHoverActive animation="top">
-              Commit Orbit
+              Code Activity
             </TextStaggerHoverActive>
             <TextStaggerHoverHidden animation="bottom">
-              Commit Orbit
+              Code Activity
             </TextStaggerHoverHidden>
           </TextStaggerHover>
         </div>
 
-        <div className="relative w-full rounded-3xl bg-card/60 border border-foreground/15 p-6 sm:p-8 md:p-12 backdrop-blur-2xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(207,212,217,0.03)_0%,transparent_70%)] pointer-events-none" />
-
-          <div
-            onMouseDown={handleMouseDown}
-            onMouseMove={handleCanvasMouseMove}
-            onMouseUp={handleMouseUp}
-            onMouseLeave={handleMouseLeave}
-            className="lg:col-span-7 relative h-[380px] sm:h-[450px] w-full flex items-center justify-center cursor-crosshair select-none"
-          >
-            <canvas ref={canvasRef} className="w-full h-full block" />
-
-            <AnimatePresence>
-              {hoveredCommit && (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.9, y: 10 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  transition={{ duration: 0.15 }}
-                  style={{
-                    left: `${hoveredCommit.projX}px`,
-                    top: `${hoveredCommit.projY - 20}px`,
-                    transform: "translate(-50%, -100%)",
-                  }}
-                  className="absolute z-40 pointer-events-none w-72 p-3.5 rounded-2xl bg-card/95 border border-foreground/30 shadow-2xl backdrop-blur-2xl space-y-2 text-left"
-                >
-                  <div className="flex items-center justify-between border-b border-foreground/15 pb-1.5 text-[10px]">
-                    <div className="flex items-center gap-1.5 text-foreground font-bold truncate">
-                      <GitBranch className="w-3 h-3 text-foreground flex-shrink-0" />
-                      <span className="truncate">{hoveredCommit.repo}</span>
-                    </div>
-                    <span className="text-muted-foreground font-mono text-[9px] px-1.5 py-0.5 rounded bg-foreground/5">
-                      {hoveredCommit.sha}
-                    </span>
-                  </div>
-
-                  <div className="text-xs font-semibold text-foreground leading-snug line-clamp-2">
-                    {hoveredCommit.message}
-                  </div>
-
-                  <div className="flex items-center justify-between text-[9.5px] text-muted-foreground pt-1 border-t border-foreground/10">
-                    <span>{hoveredCommit.date}</span>
-                    <span>{hoveredCommit.time}</span>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
-          <div className="lg:col-span-5 flex flex-col space-y-4 relative z-20">
-            <div className="flex items-center justify-between border-b border-foreground/10 pb-3">
-              <div className="flex items-center gap-2">
-                <Github className="w-4 h-4 text-foreground" />
-                <span className="text-xs font-bold uppercase tracking-wider text-foreground">
-                  Verified Repositories
-                </span>
-              </div>
-              <span className="text-[10px] text-muted-foreground font-mono">
-                {liveStats.totalCommits}+ COMMITS
+        {/* Side-by-Side: GitHub Chronograph Dial + LeetCode Poster */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-start">
+          {/* Left: Spinnable 365-Day GitHub Chronograph Dial */}
+          <div className="lg:col-span-7 flex flex-col">
+            <div className="flex items-center justify-between pb-3 border-b border-fog/15 mb-4">
+              <span className="inline-flex items-center gap-2.5 text-fog font-[family-name:var(--font-audiowide)] text-lg sm:text-xl uppercase tracking-[0.14em]">
+                <Github className="w-5 h-5 text-molten" aria-hidden="true" />
+                <span>GitHub</span>
               </span>
             </div>
 
-            <div className="space-y-2.5">
-              {REAL_REPOS.map((repo) => (
-                <motion.a
-                  key={repo.name}
-                  href={`${SITE_CONFIG.socials.github.href}/${repo.name}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  whileHover={{ x: 4, scale: 1.01 }}
-                  whileTap={{ scale: 0.98 }}
-                  onMouseEnter={() => playSound("hover")}
-                  className="group flex items-center justify-between p-3.5 rounded-2xl bg-foreground/5 hover:bg-foreground/10 border border-foreground/10 hover:border-foreground/30 transition-all shadow-xs cursor-pointer"
-                >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-xs text-foreground group-hover:underline">
-                        {repo.name}
-                      </span>
-                      <span className="text-[9px] px-2 py-0.5 rounded-full bg-foreground/10 text-muted-foreground font-mono">
-                        {repo.lang}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-muted-foreground font-sans font-light">
-                      {repo.desc}
-                    </p>
-                  </div>
+            <div className="flex flex-col items-center">
+              <div
+                ref={dialWrapRef}
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                onPointerCancel={handlePointerUp}
+                onPointerLeave={handlePointerUp}
+                className={`relative w-full max-w-[540px] h-[380px] sm:h-[480px] flex items-center justify-center select-none touch-none ${
+                  isDragging ? "cursor-grabbing" : "cursor-grab"
+                }`}
+              >
+                <canvas ref={canvasRef} className="w-full h-full block pointer-events-none" />
 
-                  <ArrowUpRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                </motion.a>
-              ))}
+                {/* Live Mechanical Center Hub Readout */}
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span className="font-mono text-xs tracking-[0.18em] text-fog/90 mb-1.5">
+                    {activeDay ? formatCenterDate(activeDay.date) : "—"}
+                  </span>
+                  <span className="font-[family-name:var(--font-audiowide)] text-4xl sm:text-5xl text-fog leading-none tabular-nums">
+                    {activeDay ? activeDay.count : 0}
+                  </span>
+                  <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-molten mt-2 font-semibold">
+                    {activeDay?.count === 1 ? "commit" : "commits"}
+                  </span>
+                </div>
+              </div>
+
+              <div className="w-full max-w-[540px] mt-4 pt-4 border-t border-fog/15">
+                <div className="space-y-1 min-w-0">
+                  <span className="block font-mono text-xs text-fog font-medium">
+                    {activeDay ? formatShortDate(activeDay.date) : "—"}
+                  </span>
+                  <p className="text-sm text-fog/85 leading-relaxed truncate">
+                    {activeCommit
+                      ? `${activeCommit.repo} — ${activeCommit.message}`
+                      : activeDay?.count
+                      ? `${activeDay.count} contribution${activeDay.count === 1 ? "" : "s"} recorded on GitHub.`
+                      : "Rest day — no public commits recorded."}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right: LeetCode Swiss Poster Artboard */}
+          <div className="lg:col-span-5 flex flex-col lg:border-l lg:border-fog/10 lg:pl-10">
+            <div className="flex items-center justify-between pb-3 border-b border-fog/15 mb-4">
+              <span className="inline-flex items-center gap-2.5 text-fog font-[family-name:var(--font-audiowide)] text-lg sm:text-xl uppercase tracking-[0.14em]">
+                <LeetCodeIcon className="w-5 h-5" />
+                <span>LeetCode</span>
+              </span>
             </div>
 
-            <motion.a
-              href={SITE_CONFIG.socials.github.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              className="w-full mt-2 py-3 rounded-2xl bg-foreground text-background font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-lg hover:opacity-90 transition-opacity cursor-pointer"
-            >
-              <Github className="w-4 h-4" />
-              <span>Explore {SITE_CONFIG.socials.github.handle}</span>
-            </motion.a>
+            <LeetCodeCubeStack
+              easy={leetcode.easy}
+              medium={leetcode.medium}
+              hard={leetcode.hard}
+              total={leetcode.solved}
+              username={LEETCODE_USERNAME}
+            />
           </div>
+        </div>
+
+        {/* Prominent Total Commits & Telemetry Ledger (Below Both Designs) */}
+        <div className="mt-14 pt-2 border-t border-fog/15 grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-fog/10">
+          {[
+            {
+              label: "Total Commits · 1Y",
+              value: liveStats.totalCommits.toLocaleString(),
+              accent: true,
+            },
+            {
+              label: "Current Streak",
+              value: `${liveStats.streak}d`,
+              accent: false,
+            },
+            {
+              label: "Active Days",
+              value: `${days.filter((d) => d.count > 0).length} / ${days.length}`,
+              accent: false,
+            },
+            {
+              label: "LeetCode Solved",
+              value: leetcode.solved.toLocaleString(),
+              accent: false,
+            },
+          ].map((stat) => (
+            <div key={stat.label} className="py-5 px-4 sm:px-6 text-center">
+              <p className="font-mono text-xs uppercase tracking-[0.16em] text-fog/85 mb-2">
+                {stat.label}
+              </p>
+              <p
+                className={`font-[family-name:var(--font-audiowide)] text-3xl sm:text-4xl leading-none tabular-nums ${
+                  stat.accent ? "text-molten" : "text-fog"
+                }`}
+              >
+                {stat.value}
+              </p>
+            </div>
+          ))}
         </div>
       </div>
     </SectionWrapper>

@@ -64,7 +64,8 @@ export function HeroSection() {
         linkedinUrl={SITE_CONFIG.socials.linkedin.href}
         twitterUrl={SITE_CONFIG.socials.twitter.href}
         anchorX="82%"
-        anchorY={52}
+        anchorY={0}
+        ropeLength={263}
         zIndex={25}
         position="absolute"
         showHint={false}
@@ -74,7 +75,7 @@ export function HeroSection() {
         initial={{ opacity: 1, scale: 0.98 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.5, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute bottom-[40px] sm:bottom-[50px] md:bottom-[60px] right-[30px] sm:right-[50px] md:right-[70px] z-30 pointer-events-auto rounded-full"
+        className="absolute bottom-8 left-6 md:bottom-[16%] md:left-[82%] md:-translate-x-1/2 z-30 pointer-events-auto rounded-full"
       >
         <ButtonWithIcon
           label="EXPLORE WORKS"
