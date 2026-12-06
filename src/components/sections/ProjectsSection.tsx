@@ -1,32 +1,21 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence, useScroll, useTransform, useSpring } from "framer-motion";
-import { useSound } from "@/context/SoundContext";
-import { SectionWrapper } from "@/components/sections/SectionWrapper";
+import { motion, AnimatePresence, useMotionValue, useTransform, animate } from "framer-motion";
 import {
   Github,
   ArrowUpRight,
   ExternalLink,
-  Sparkles,
-  Layers,
-  Code2,
+  X,
 } from "lucide-react";
+import { useSound } from "@/context/SoundContext";
+import { SectionWrapper } from "@/components/sections/SectionWrapper";
 import {
   TextStaggerHover,
   TextStaggerHoverActive,
   TextStaggerHoverHidden,
 } from "@/components/ui/text-stagger-hover";
-import {
-  ProgressSlider,
-  SliderContent,
-  SliderWrapper,
-  SliderBtnGroup,
-  SliderBtn,
-} from "@/components/ui/progressive-carousel";
-import { SITE_CONFIG } from "@/config/site";
-import { TECHNOLOGIES as TECH_LOGOS } from "@/config/technologies";
 
 export interface Project {
   id: string;
@@ -43,7 +32,7 @@ export interface Project {
   codeUrl?: string;
 }
 
-const projects: Project[] = [
+const PROJECTS: Project[] = [
   {
     id: "eternal",
     num: "01",
@@ -156,54 +145,411 @@ const projects: Project[] = [
   },
 ];
 
-export function ProjectsSection() {
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+/* Shared Lightbox Dossier */
+function ProjectLightbox({
+  project,
+  onClose,
+}: {
+  project: Project | null;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    if (!project) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [project, onClose]);
+
+  return (
+    <AnimatePresence>
+      {project && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label={project.name}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          onClick={onClose}
+          className="fixed inset-0 z-[99999] bg-night/94 backdrop-blur-xl flex items-center justify-center p-4 sm:p-8"
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94, y: 14 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 10 }}
+            transition={{ duration: 0.28, ease: EASE }}
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-[95vw] max-w-[1344px] max-h-[90vh] rounded-2xl border border-fog/15 bg-night-2 overflow-y-auto lg:overflow-hidden shadow-2xl grid grid-cols-1 lg:grid-cols-12"
+          >
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close project preview"
+              className="absolute top-5 right-5 z-20 w-10 h-10 rounded-full bg-night/85 border border-fog/20 flex items-center justify-center text-fog hover:border-molten hover:text-molten transition-colors cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="lg:col-span-7 relative min-h-[300px] sm:min-h-[420px] lg:min-h-[580px] bg-night">
+              <Image
+                src={project.image}
+                alt={project.name}
+                fill
+                sizes="(max-width: 1024px) 95vw, 820px"
+                className="object-cover"
+              />
+            </div>
+
+            <div className="lg:col-span-5 p-7 sm:p-10 flex flex-col justify-between gap-8">
+              <div className="space-y-5">
+                <span className="font-mono text-xs uppercase tracking-[0.22em] text-molten">
+                  {project.num} · {project.category}
+                </span>
+                <h4 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-fog font-[family-name:var(--font-audiowide)] tracking-tight leading-tight">
+                  {project.name}
+                </h4>
+                <p className="text-sm sm:text-base text-fog/85 leading-relaxed">
+                  {project.description}
+                </p>
+                <ul className="space-y-2.5 pt-3 border-t border-fog/10">
+                  {project.highlights.map((h) => (
+                    <li key={h} className="text-sm text-fog-dim flex items-baseline gap-2.5 leading-relaxed">
+                      <span className="text-molten">—</span>
+                      <span>{h}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="space-y-4">
+                <div className="flex flex-wrap gap-1.5">
+                  {project.techStack.map((t) => (
+                    <span
+                      key={t}
+                      className="font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 border border-fog/15 text-fog/85"
+                    >
+                      {t}
+                    </span>
+                  ))}
+                </div>
+                {(project.liveUrl || project.codeUrl) && (
+                  <div className="flex items-center gap-3">
+                    {project.liveUrl && (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-fog text-night font-mono text-xs font-semibold uppercase tracking-wider hover:bg-molten transition-colors cursor-pointer"
+                      >
+                        <span>Live</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                    {project.codeUrl && (
+                      <a
+                        href={project.codeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-fog/20 text-fog font-mono text-xs uppercase tracking-wider hover:border-molten hover:text-molten transition-colors cursor-pointer"
+                      >
+                        <Github className="w-3.5 h-3.5" />
+                        <span>Source</span>
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+ * OPTION 01 — The War Room (Interactive 2D Pannable Spatial Canvas)
+ * ────────────────────────────────────────────────────────────────────────── */
+const CANVAS_NODES = [
+  { x: 160, y: 120 },
+  { x: 650, y: 70 },
+  { x: 1160, y: 160 },
+  { x: 260, y: 500 },
+  { x: 760, y: 450 },
+  { x: 1260, y: 520 },
+];
+
+const CARD_HALF_W = 195;
+const CARD_HALF_H = 148;
+const WORLD_W = 1820;
+const WORLD_H = 920;
+
+const CANVAS_EDGES: [number, number][] = [
+  [0, 1],
+  [1, 2],
+  [0, 3],
+  [1, 4],
+  [3, 4],
+  [4, 5],
+  [2, 5],
+];
+
+function WarRoomSpatialCanvas({
+  onInspect,
+}: {
+  onInspect: (p: Project) => void;
+}) {
   const { playSound } = useSound();
-  const sectionRef = React.useRef<HTMLDivElement>(null);
+  const [focusedIdx, setFocusedIdx] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
 
-  // Scroll Progress for Entrance and Exit Parallax & Perspective
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
+  // Pure GPU motion values — zero React re-renders while dragging
+  const panX = useMotionValue(-30);
+  const panY = useMotionValue(20);
+  const focusedRef = useRef(0);
+  const dragStart = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  const [wrapWidth, setWrapWidth] = useState(1280);
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const update = () => setWrapWidth(el.clientWidth || 1280);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    focusedRef.current = focusedIdx;
+  }, [focusedIdx]);
+
+  // Live curved string from the top-center (WORK PORTFOLIO heading) to the focused card's top pin
+  const tetherPath = useTransform([panX, panY], ([px, py]) => {
+    const node = CANVAS_NODES[focusedRef.current];
+    const startX = wrapWidth / 2;
+    const startY = 0;
+    const endX = node.x + CARD_HALF_W + Number(px);
+    const endY = node.y + Number(py);
+    const midY = (startY + endY) * 0.5 + 24;
+    return `M ${startX} ${startY} C ${startX} ${midY}, ${endX} ${startY + 40}, ${endX} ${endY}`;
   });
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 85,
-    damping: 24,
-    mass: 1,
-    restDelta: 0.001,
+  const pinCx = useTransform(panX, (px) => {
+    const node = CANVAS_NODES[focusedRef.current];
+    return node.x + CARD_HALF_W + px;
   });
 
-  const headerY = useTransform(smoothProgress, [0, 0.38, 0.60, 0.88], ["-70px", "0px", "0px", "-80px"]);
-  const headerOpacity = useTransform(smoothProgress, [0, 0.26, 0.62, 0.86], [0, 1, 1, 0]);
-  const headerScale = useTransform(smoothProgress, [0, 0.38, 0.60, 0.88], [0.9, 1, 1, 0.92]);
+  const pinCy = useTransform(panY, (py) => {
+    const node = CANVAS_NODES[focusedRef.current];
+    return node.y + py;
+  });
 
-  const leftX = useTransform(smoothProgress, [0, 0.40, 0.58, 0.88], ["-160px", "0px", "0px", "-160px"]);
-  const leftOpacity = useTransform(smoothProgress, [0, 0.26, 0.60, 0.88], [0, 1, 1, 0]);
-  const leftRotateY = useTransform(smoothProgress, [0, 0.40, 0.58, 0.88], [14, 0, 0, -12]);
+  const centerOnNode = (idx: number) => {
+    playSound("click");
+    focusedRef.current = idx;
+    setFocusedIdx(idx);
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const node = CANVAS_NODES[idx];
+    const targetX = Math.max(-920, Math.min(220, wrap.clientWidth / 2 - node.x - CARD_HALF_W));
+    const targetY = Math.max(-460, Math.min(180, wrap.clientHeight / 2 - node.y - CARD_HALF_H));
+    animate(panX, targetX, { type: "spring", stiffness: 180, damping: 26 });
+    animate(panY, targetY, { type: "spring", stiffness: 180, damping: 26 });
+  };
 
-  const rightX = useTransform(smoothProgress, [0, 0.40, 0.58, 0.88], ["160px", "0px", "0px", "160px"]);
-  const rightOpacity = useTransform(smoothProgress, [0, 0.26, 0.60, 0.88], [0, 1, 1, 0]);
-  const rightRotateY = useTransform(smoothProgress, [0, 0.40, 0.58, 0.88], [-14, 0, 0, 12]);
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest("button, a")) return;
+    setIsDragging(true);
+    dragStart.current = { x: e.clientX, y: e.clientY, px: panX.get(), py: panY.get() };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
 
-  const bottomY = useTransform(smoothProgress, [0, 0.40, 0.58, 0.88], ["90px", "0px", "0px", "-70px"]);
-  const bottomOpacity = useTransform(smoothProgress, [0, 0.26, 0.60, 0.88], [0, 1, 1, 0]);
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragStart.current) return;
+    const nx = dragStart.current.px + (e.clientX - dragStart.current.x);
+    const ny = dragStart.current.py + (e.clientY - dragStart.current.y);
+    panX.set(Math.max(-920, Math.min(220, nx)));
+    panY.set(Math.max(-460, Math.min(180, ny)));
+  };
 
-  const githubY = useTransform(smoothProgress, [0.15, 0.46, 0.68, 0.92], ["70px", "0px", "0px", "-50px"]);
-  const githubOpacity = useTransform(smoothProgress, [0.15, 0.40, 0.70, 0.92], [0, 1, 1, 0]);
+  const handlePointerUp = () => {
+    setIsDragging(false);
+    dragStart.current = null;
+  };
+
+  return (
+    <div
+      ref={wrapRef}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+      className={`relative w-full h-[600px] sm:h-[700px] lg:h-[760px] overflow-hidden select-none touch-none ${
+        isDragging ? "cursor-grabbing" : "cursor-grab"
+      }`}
+    >
+      {/* Seamless Edge Vignettes (Invisible Border Fade into Page Background) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-background to-transparent z-20"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-background to-transparent z-20"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-background to-transparent z-20"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-background to-transparent z-20"
+      />
+
+      {/* Live Single String Connection to WORK PORTFOLIO Heading */}
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 w-full h-full z-30 overflow-visible"
+      >
+        <motion.path
+          d={tetherPath}
+          fill="none"
+          stroke="rgba(255, 106, 26, 0.72)"
+          strokeWidth="1.5"
+        />
+        <circle cx={wrapWidth / 2} cy={0} r={3.5} fill="#ff6a1a" />
+        <motion.circle cx={pinCx} cy={pinCy} r={4} fill="#ff6a1a" stroke="#11161b" strokeWidth={1.5} />
+      </svg>
+
+        {/* GPU-Transformed World Layer (Dot Grid Moves with Transform — Zero Paint Thrash) */}
+        <motion.div
+          style={{
+            x: panX,
+            y: panY,
+            width: WORLD_W,
+            height: WORLD_H,
+            backgroundImage:
+              "radial-gradient(rgba(207, 212, 217, 0.14) 1px, transparent 1px)",
+            backgroundSize: "32px 32px",
+          }}
+          className="relative will-change-transform"
+        >
+          {/* Connecting Routing Hairlines */}
+          <svg
+            width={WORLD_W}
+            height={WORLD_H}
+            className="absolute inset-0 pointer-events-none"
+            aria-hidden="true"
+          >
+            {CANVAS_EDGES.map(([a, b]) => {
+              const na = CANVAS_NODES[a];
+              const nb = CANVAS_NODES[b];
+              const activeEdge = a === focusedIdx || b === focusedIdx;
+              return (
+                <line
+                  key={`${a}-${b}`}
+                  x1={na.x + CARD_HALF_W}
+                  y1={na.y + CARD_HALF_H}
+                  x2={nb.x + CARD_HALF_W}
+                  y2={nb.y + CARD_HALF_H}
+                  stroke={
+                    activeEdge
+                      ? "rgba(255, 106, 26, 0.65)"
+                      : "rgba(207, 212, 217, 0.14)"
+                  }
+                  strokeWidth={activeEdge ? 1.6 : 1}
+                  strokeDasharray={activeEdge ? undefined : "5 6"}
+                />
+              );
+            })}
+          </svg>
+
+          {/* Architectural Project Plates */}
+          {PROJECTS.map((project, idx) => {
+            const pos = CANVAS_NODES[idx];
+            const isSel = idx === focusedIdx;
+            return (
+              <button
+                key={project.id}
+                type="button"
+                onClick={() => {
+                  if (isSel) {
+                    playSound("click");
+                    onInspect(project);
+                  } else {
+                    centerOnNode(idx);
+                  }
+                }}
+                style={{ left: pos.x, top: pos.y }}
+                className={`group absolute w-[350px] sm:w-[390px] rounded-xl overflow-hidden border bg-night-2 text-left transition-all duration-300 cursor-pointer ${
+                  isSel
+                    ? "border-molten shadow-[0_28px_80px_rgba(0,0,0,0.85)] scale-[1.04] z-20"
+                    : "border-fog/15 hover:border-fog/45 opacity-85 hover:opacity-100 z-10"
+                }`}
+              >
+                <div className="relative aspect-[16/10] w-full bg-night overflow-hidden">
+                  <Image
+                    src={project.image}
+                    alt={project.name}
+                    fill
+                    draggable={false}
+                    sizes="400px"
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <span
+                    className={`absolute top-3 left-3 font-mono text-[11px] px-2.5 py-0.5 border ${
+                      isSel
+                        ? "bg-molten text-night border-molten font-bold"
+                        : "bg-night/85 text-fog border-fog/20"
+                    }`}
+                  >
+                    {project.num}
+                  </span>
+                </div>
+                <div className="p-4 sm:p-5 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-fog-dim truncate">
+                      {project.category}
+                    </p>
+                    <h4 className="text-base sm:text-lg font-bold text-fog font-[family-name:var(--font-audiowide)] truncate">
+                      {project.name}
+                    </h4>
+                  </div>
+                  <ArrowUpRight className="w-5 h-5 text-fog-dim group-hover:text-molten shrink-0 transition-colors" />
+                </div>
+              </button>
+            );
+          })}
+        </motion.div>
+    </div>
+  );
+}
+
+export function ProjectsSection() {
+  const [expandedProject, setExpandedProject] = useState<Project | null>(null);
 
   return (
     <SectionWrapper
       id="projects"
-      className="bg-transparent py-20 md:py-32 overflow-visible relative"
+      className="bg-transparent py-20 md:py-28 relative overflow-hidden"
     >
-      <div ref={sectionRef} className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-8 relative z-10 [perspective:1200px]">
-        <motion.div
-          style={{ y: headerY, opacity: headerOpacity, scale: headerScale }}
-          className="mb-12 md:mb-16 text-center w-full"
-        >
+      <ProjectLightbox
+        project={expandedProject}
+        onClose={() => setExpandedProject(null)}
+      />
+
+      <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 md:px-8">
+        <div className="text-center w-full mb-8">
           <TextStaggerHover
             as="h2"
-            className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold uppercase tracking-[2px] sm:tracking-[4px] md:tracking-[6px] text-foreground font-[family-name:var(--font-audiowide)] drop-shadow-md whitespace-nowrap"
+            className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold uppercase tracking-[3px] sm:tracking-[5px] text-fog font-[family-name:var(--font-audiowide)] drop-shadow-md"
           >
             <TextStaggerHoverActive animation="top">
               Work Portfolio
@@ -212,226 +558,15 @@ export function ProjectsSection() {
               Work Portfolio
             </TextStaggerHoverHidden>
           </TextStaggerHover>
-        </motion.div>
-
-        <div className="w-full">
-          <ProgressSlider
-            activeSlider={projects[0].id}
-            className="w-full rounded-2xl md:rounded-3xl border border-foreground/15 bg-mist/95 dark:bg-night-2/90 backdrop-blur-xl overflow-hidden shadow-xl dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)]"
-          >
-            <SliderContent className="w-full">
-              {projects.map((project) => (
-                <SliderWrapper key={project.id} value={project.id} className="w-full">
-                  <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[480px] md:min-h-[520px] lg:min-h-[560px]">
-                    <motion.div
-                      style={{
-                        x: leftX,
-                        opacity: leftOpacity,
-                        rotateY: leftRotateY,
-                        transformStyle: "preserve-3d",
-                      }}
-                      className="lg:col-span-7 relative h-72 sm:h-96 md:h-[420px] lg:h-full overflow-hidden bg-foreground/5 dark:bg-night-2 border-b lg:border-b-0 lg:border-r border-foreground/15 group will-change-transform"
-                    >
-                      <Image
-                        src={project.image}
-                        alt={project.name}
-                        fill
-                        priority
-                        sizes="(max-width: 1024px) 100vw, 60vw"
-                        className="object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-background/40 dark:from-night/80 via-transparent to-transparent pointer-events-none" />
-                      <div className="absolute inset-0 bg-gradient-to-r from-background/20 dark:from-night/40 via-transparent to-transparent pointer-events-none" />
-
-                      <div className="absolute top-4 left-4 z-10 flex items-center gap-2">
-                        <span className="px-3 py-1 rounded-full bg-background/90 dark:bg-night/80 border border-foreground/15 dark:border-fog/20 text-foreground dark:text-fog font-mono text-xs uppercase tracking-widest backdrop-blur-md shadow-sm">
-                          {project.num} · {project.category}
-                        </span>
-                      </div>
-
-                      <div className="absolute bottom-4 left-4 z-10 flex items-center">
-                        <span className="text-xs font-mono text-foreground/80 dark:text-fog/70 bg-background/90 dark:bg-night/60 backdrop-blur-md px-3 py-1 rounded-md border border-foreground/15 dark:border-fog/10 shadow-sm">
-                          https://{project.domainUrl}
-                        </span>
-                      </div>
-                    </motion.div>
-
-                    <motion.div
-                      style={{
-                        x: rightX,
-                        opacity: rightOpacity,
-                        rotateY: rightRotateY,
-                        transformStyle: "preserve-3d",
-                      }}
-                      className="lg:col-span-5 p-6 sm:p-8 md:p-10 flex flex-col justify-between space-y-6 will-change-transform bg-mist/40 dark:bg-transparent"
-                    >
-                      <div>
-                        <div className="flex items-center gap-2 mb-2">
-                          <span className="text-xs font-mono font-bold uppercase tracking-widest text-muted-foreground">
-                            {project.category}
-                          </span>
-                        </div>
-
-                        <h3 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase tracking-tight text-foreground font-[family-name:var(--font-audiowide)] mb-2">
-                          {project.name}
-                        </h3>
-
-                        <p className="text-xs sm:text-sm font-mono text-muted-foreground mb-4 leading-relaxed">
-                          {project.tagline}
-                        </p>
-
-                        <p className="text-sm text-foreground/85 font-light leading-relaxed mb-6">
-                          {project.description}
-                        </p>
-
-                        <div className="space-y-2 mb-6">
-                          {project.highlights.map((highlight, hIdx) => (
-                            <div
-                              key={hIdx}
-                              className="flex items-start gap-2 text-xs sm:text-sm text-foreground/85"
-                            >
-                              <span className="text-molten font-mono mt-0.5">✦</span>
-                              <span>{highlight}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="pt-4 border-t border-foreground/10 space-y-4">
-                        <div className="flex flex-wrap gap-2">
-                          {project.techStack.map((techKey) => {
-                            const tech = TECH_LOGOS[techKey] || { name: techKey, icon: "" };
-                            return (
-                              <span
-                                key={techKey}
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-foreground/5 border border-foreground/10 text-foreground font-mono text-[11px]"
-                              >
-                                {tech.icon && (
-                                  /* eslint-disable-next-line @next/next/no-img-element */
-                                  <img
-                                    src={tech.icon}
-                                    alt={tech.name}
-                                    className={`w-3.5 h-3.5 object-contain ${
-                                      tech.invert ? "dark:invert" : ""
-                                    }`}
-                                  />
-                                )}
-                                <span>{tech.name}</span>
-                              </span>
-                            );
-                          })}
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-3 pt-2">
-                          {project.liveUrl && (
-                            <motion.a
-                              href={project.liveUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              whileHover={{ scale: 1.05, y: -2 }}
-                              whileTap={{ scale: 0.95 }}
-                              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-foreground text-background font-mono font-bold text-xs uppercase tracking-widest hover:opacity-90 transition-all shadow-md cursor-pointer"
-                            >
-                              <span>Launch</span>
-                              <ArrowUpRight className="w-3.5 h-3.5" />
-                            </motion.a>
-                          )}
-
-                          {project.codeUrl && (
-                            <motion.a
-                              href={project.codeUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              whileHover={{ scale: 1.05, y: -2 }}
-                              whileTap={{ scale: 0.95 }}
-                              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-foreground/5 text-foreground border border-foreground/15 hover:bg-foreground/10 font-mono font-semibold text-xs uppercase tracking-widest transition-all cursor-pointer"
-                            >
-                              <Github className="w-4 h-4" />
-                              <span>Source</span>
-                            </motion.a>
-                          )}
-                        </div>
-                      </div>
-                    </motion.div>
-                  </div>
-                </SliderWrapper>
-              ))}
-            </SliderContent>
-
-            <motion.div
-              style={{
-                y: bottomY,
-                opacity: bottomOpacity,
-              }}
-              className="w-full will-change-transform"
-            >
-              <SliderBtnGroup className="w-full grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border-t border-foreground/15 bg-foreground/[0.03] dark:bg-night/60 backdrop-blur-md">
-                {projects.map((item, index) => (
-                  <SliderBtn
-                    key={index}
-                    value={item.id}
-                    className="text-left cursor-pointer p-3 sm:p-4 border-r border-b sm:border-b-0 border-foreground/15 last:border-r-0 hover:bg-foreground/5 transition-colors group"
-                    progressBarClass="bg-foreground/10 dark:bg-fog/20 h-full"
-                  >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-[10px] font-mono font-bold text-muted-foreground group-hover:text-foreground transition-colors">
-                        {item.num}
-                      </span>
-                      <span className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/80 dark:text-steel truncate max-w-[80px]">
-                        {item.category}
-                      </span>
-                    </div>
-                    <h4 className="text-xs sm:text-sm font-bold font-[family-name:var(--font-audiowide)] text-foreground truncate mb-1">
-                      {item.name}
-                    </h4>
-                    <p className="text-[11px] text-muted-foreground font-light line-clamp-1 hidden sm:block">
-                      {item.tagline}
-                    </p>
-                  </SliderBtn>
-                ))}
-              </SliderBtnGroup>
-            </motion.div>
-          </ProgressSlider>
         </div>
 
-        <motion.div
-          style={{ y: githubY, opacity: githubOpacity }}
-          className="mt-12 md:mt-16 w-full rounded-2xl bg-foreground/5 border border-foreground/15 p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-sm will-change-transform"
-        >
-          <div className="flex items-center gap-4 text-center sm:text-left">
-            <div className="w-12 h-12 rounded-xl bg-foreground/10 border border-foreground/15 flex items-center justify-center flex-shrink-0">
-              <Github className="w-6 h-6 text-foreground" />
-            </div>
-            <div>
-              <h4 className="text-lg sm:text-xl font-bold font-[family-name:var(--font-audiowide)] text-foreground">
-                Looking for more repositories?
-              </h4>
-              <p className="text-xs sm:text-sm text-foreground/70 font-light">
-                Explore 30+ open-source smart contracts, agent frameworks, and tooling on GitHub.
-              </p>
-            </div>
-          </div>
+        {/* Short Vertical Stem from Heading into the Canvas String */}
+        <div aria-hidden="true" className="w-px h-8 bg-molten/75 mx-auto" />
 
-          <motion.a
-            href={SITE_CONFIG.socials.github.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            whileHover={{ scale: 1.05, y: -2 }}
-            whileTap={{ scale: 0.95 }}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-foreground text-background hover:opacity-90 font-bold text-xs uppercase tracking-widest transition-all shadow-sm flex-shrink-0 group/gh cursor-pointer"
-          >
-            <span>Visit GitHub</span>
-            <ArrowUpRight className="w-4 h-4 group-hover/gh:translate-x-0.5 group-hover/gh:-translate-y-0.5 transition-transform" />
-          </motion.a>
-        </motion.div>
+        <WarRoomSpatialCanvas onInspect={setExpandedProject} />
       </div>
     </SectionWrapper>
   );
 }
 
 export default ProjectsSection;
-
-
-
-
-

@@ -1,7 +1,6 @@
 "use client";
 
 import StaggeredMenu from "@/components/ui/StaggeredMenu";
-import { useTheme } from "@/context/ThemeContext";
 import { SITE_CONFIG } from "@/config/site";
 import { NAV_MENU_ITEMS } from "@/config/sections";
 
@@ -9,13 +8,10 @@ const socialItems = [
   { label: SITE_CONFIG.socials.github.label, link: SITE_CONFIG.socials.github.href },
   { label: SITE_CONFIG.socials.linkedin.label, link: SITE_CONFIG.socials.linkedin.href },
   { label: SITE_CONFIG.socials.resume.label, link: SITE_CONFIG.socials.resume.href },
-  { label: "Email me", link: `mailto:${SITE_CONFIG.email}` },
+  { label: "Email me", link: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(SITE_CONFIG.email)}` },
 ];
 
 export function Navbar() {
-  const { theme } = useTheme();
-  const isDark = theme === "dark";
-
   return (
     <StaggeredMenu
       isFixed
@@ -25,7 +21,7 @@ export function Navbar() {
       displaySocials
       displayItemNumbering
       logoText={SITE_CONFIG.domain}
-      menuButtonColor={isDark ? "#cfd4d9" : "#11161b"}
+      menuButtonColor="#cfd4d9"
       openMenuButtonColor="#11161b"
       changeMenuColorOnOpen
       colors={["#2a3239", "#ff6a1a"]}
