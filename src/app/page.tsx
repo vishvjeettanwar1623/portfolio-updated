@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import dynamic from "next/dynamic";
+import { MotionConfig } from "framer-motion";
 import { Navbar } from "@/components/sections/Navbar";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { LazyRender } from "@/components/ui/lazy-render";
 import ClickSpark from "@/components/ui/ClickSpark";
-import { LoadingScreen } from "@/components/ui/LoadingScreen";
 import { JourneyScrollbar } from "@/components/ui/JourneyScrollbar";
-import { NFCContactModal } from "@/components/ui/NFCContactModal";
 import { LiquidMorphFloatingMenu } from "@/components/ui/liquid-morph-floating-menu";
-import { useTheme } from "@/context/ThemeContext";
+import NotFound from "@/components/ui/not-found/NotFound";
+import { SITE_CONFIG } from "@/config/site";
 
 const ProjectsSection = dynamic(
   () => import("@/components/sections/ProjectsSection").then((mod) => mod.ProjectsSection),
@@ -54,71 +54,32 @@ const Footer = dynamic(
 );
 
 export default function Home() {
-  const [isLoading, setIsLoading] = useState(true);
-  const { theme } = useTheme();
-  const isDark = theme === "dark";
-
   useEffect(() => {
+    if (SITE_CONFIG.maintenanceMode) return;
     window.scrollTo(0, 0);
     if ("scrollRestoration" in history) {
       history.scrollRestoration = "manual";
     }
   }, []);
 
-  return (
-    <ClickSpark
-      sparkColor={isDark ? "#ff6a1a" : "#d9480f"}
-      sparkSize={12}
-      sparkRadius={20}
-      sparkCount={10}
-      duration={500}
-    >
-      {isLoading && <LoadingScreen onComplete={() => setIsLoading(false)} />}
-
-      <main className="relative min-h-screen bg-background text-foreground selection:bg-molten/30">
-        <FallingLeavesEffect />
-        <Navbar />
-        <LiquidMorphFloatingMenu />
-        <JourneyScrollbar />
-        <NFCContactModal />
-
-        <HeroSection />
-        <VelocityMarquee />
-
-        <div className="relative w-full">
-          <div className="relative pt-24 pb-48 z-10 pointer-events-auto">
-            <LazyRender id="projects" skeletonType="projects">
-              <ProjectsSection />
-            </LazyRender>
-
-            <LazyRender>
-              <DesignsSection />
-            </LazyRender>
-          </div>
-        </div>
-
-        <LazyRender id="skills" skeletonType="skills">
-          <SkillsSection />
-        </LazyRender>
-
-        <LazyRender id="achievements" skeletonType="achievements">
-          <AchievementsSection />
-        </LazyRender>
-
-        <LazyRender id="about" skeletonType="about">
-          <AboutSection />
-        </LazyRender>
-
-        <LazyRender id="experience" skeletonType="experience">
-          <ExperienceSection />
-        </LazyRender>
-
-        <LazyRender id="github-activity">
-          <GitHubActivitySection />
-        </LazyRender>
-
-        <Footer />
-      </main>
-    </ClickSpark>
-  );
-}
+  if (SITE_CONFIG.maintenanceMode) {
+    const contactPillClass =
+      "inline-flex h-[34px] items-center rounded-full bg-[var(--nf-button)] px-[15px] text-[13px] leading-none font-normal text-[color:var(--nf-ink)] no-underline [transition:background-color_0.2s_ease] hover:bg-[var(--nf-button-hover)]";
+    return (
+      <NotFound
+        code="404"
+        title="Page not found"
+        message="This page is currently under development"
+        homeHref="/"
+        homeLabel="Back to home"
+        accent="#ff6a1a"
+        theme="dark"
+        secondary={
+          <>
+            <a
+              href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(SITE_CONFIG.email)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={contactPillClass}
+            >
+              {SITE_CONFIG.email}
