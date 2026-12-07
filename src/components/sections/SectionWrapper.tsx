@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
@@ -24,12 +24,12 @@ export function SectionWrapper({
     <section
       id={id}
       className={cn(
-        "relative py-24 md:py-32 content-visibility-auto",
+        "relative py-20 md:py-28 content-visibility-auto",
         !noOverflow && "overflow-hidden",
         className
       )}
     >
-      <div className={cn("container mx-auto px-4 relative z-20", containerClassName)}>
+      <div className={cn("container mx-auto px-4 sm:px-6 relative z-20", containerClassName)}>
         {animate ? (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
