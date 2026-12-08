@@ -5,9 +5,28 @@ import { SectionWrapper } from "@/components/sections/SectionWrapper";
 import { KineticParallax } from "@/components/ui/KineticParallax";
 import { SITE_CONFIG } from "@/config/site";
 
+const HIGHLIGHTS = [
+  {
+    value: "9.4 SGPA",
+    label: "",
+  },
+  {
+    value: "3rd Place",
+    label: "EduChain Delhi",
+  },
+  {
+    value: "5th Place",
+    label: "Monad Blitz V3",
+  },
+  {
+    value: "120+",
+    label: "Developers Mentored",
+  },
+];
+
 export function AboutSection() {
   const lines = [
-    `Hey I'm ${SITE_CONFIG.name}.`,
+    `Hey I'm ${SITE_CONFIG.name.split(" ")[0]}.`,
     "This is my journey",
     "from bits to GigaBytes.",
   ];
@@ -15,22 +34,6 @@ export function AboutSection() {
   return (
     <SectionWrapper
       id="about"
-      className="relative w-full py-24 md:py-36 bg-background transition-colors duration-400"
-      containerClassName="relative min-h-[40vh] w-full max-w-6xl mx-auto flex items-center justify-center px-4 md:px-12"
+      className="relative w-full py-20 md:py-28 bg-background"
+      containerClassName="relative w-full max-w-6xl mx-auto px-4 sm:px-6"
       animate={false}
-      noOverflow={true}
-    >
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(207,212,217,0.05)_0%,rgba(0,0,0,0)_75%)] dark:bg-[radial-gradient(ellipse_at_center,rgba(207,212,217,0.05)_0%,rgba(0,0,0,0)_75%)] pointer-events-none z-0" />
-      <KineticParallax speed={0.15} className="w-full flex flex-col items-center justify-center text-center z-20 overflow-hidden">
-        <FlipFadeText
-          words={lines}
-          interval={4500}
-          duration={0.6}
-          className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-foreground tracking-tight leading-tight drop-shadow-md font-surgena"
-        />
-      </KineticParallax>
-    </SectionWrapper>
-  );
-}
-
-export default AboutSection;
