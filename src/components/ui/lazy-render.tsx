@@ -25,7 +25,7 @@ export function LazyRender({
         }
       },
       {
-        rootMargin: "120px",
+        rootMargin: "400px",
         threshold: 0.01,
       }
     );

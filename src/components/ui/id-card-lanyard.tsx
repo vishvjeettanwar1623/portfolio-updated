@@ -35,6 +35,8 @@ export interface IDCardLanyardProps {
   anchorX?: string;
   /** Vertical anchor offset in px from the top of the viewport. */
   anchorY?: number;
+  /** Resting length of the lanyard strap in px. */
+  ropeLength?: number;
   /** Stacking order of the overlay. Raise this if the card renders under other UI. */
   zIndex?: number;
   /** Position mode: "absolute" (contained within section) or "fixed" (fixed over entire viewport) */
@@ -78,7 +80,7 @@ const CSS = `
 /* Card size */
 .idcl-card{
   position:absolute;
-  width:clamp(240px, 64vw, 290px);
+  width:clamp(242px, 63.8vw, 292px);
   aspect-ratio: 236 / 460;
   perspective:1400px;
   cursor:grab; touch-action:none; user-select:none;
@@ -252,6 +254,7 @@ export function IDCardLanyard({
   twitterUrl = SITE_CONFIG.socials.twitter.href,
   anchorX = "46%",
   anchorY = 4,
+  ropeLength = 275,
   zIndex = 25,
   position = "absolute",
   showHint = false,
@@ -378,7 +381,7 @@ export function IDCardLanyard({
     }
 
     const NUM_POINTS = 18;
-    const REST_LENGTH = 275;
+    const REST_LENGTH = ropeLength;
     const SEGMENT_LENGTH = REST_LENGTH / (NUM_POINTS - 1);
     const GRAVITY = 0.55;
     const FRICTION = 0.98;
@@ -794,7 +797,7 @@ export function IDCardLanyard({
       weatherGlass?.dispose();
       weatherGlassRef.current = null;
     };
-  }, [anchorX, anchorY]);
+  }, [anchorX, anchorY, ropeLength]);
 
   return (
     <div className={`idcl-root ${className}`} style={{ "--idcl-z": zIndex } as React.CSSProperties}>
