@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useSound } from "@/context/SoundContext";
 import { useSeason } from "@/context/SeasonContext";
 import { useWeatherGlass } from "@/context/WeatherGlassContext";
-import { useTheme } from "@/context/ThemeContext";
 import { subscribePortfolioEvent } from "@/lib/events";
 import { isSwarmRunning, startSwarm, stopSwarm } from "@/lib/swarm";
 import "./swarm.css";
@@ -16,20 +15,12 @@ export function LiquidMorphFloatingMenu() {
   const [isOpen, setIsOpen] = useState(false);
   const [isMenuNavOpen, setIsMenuNavOpen] = useState(false);
   const [isSwarmActive, setIsSwarmActive] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   // App context integrations
   const { isSoundEnabled, toggleSound, playSound } = useSound();
   const { season, setSeason } = useSeason();
   const { effect: cardEffect, setEffect: setCardEffect } = useWeatherGlass();
-  const { theme } = useTheme();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const isDark = !mounted || theme === "dark";
 
   useEffect(() => {
     return subscribePortfolioEvent("portfolio_menu_toggle", (detail) => {
@@ -76,22 +67,18 @@ export function LiquidMorphFloatingMenu() {
     }
   };
 
-  const labelColor = isDark ? "text-[#f6f1e7]" : "text-[#181d22]";
+  const labelColor = "text-[#f6f1e7]";
 
-  const activeBtnClass = isDark
-    ? "features-btn-active bg-[#f6f1e7] text-[#11161b] font-bold border-[#f6f1e7] shadow-sm"
-    : "features-btn-active bg-[#181d22] text-[#fffefb] font-bold border-[#181d22] shadow-sm";
+  const activeBtnClass =
+    "features-btn-active bg-[#f6f1e7] text-[#11161b] font-bold border-[#f6f1e7] shadow-sm";
 
-  const inactiveBtnClass = isDark
-    ? "features-btn-inactive bg-[#1b2229] text-[#f6f1e7] font-semibold border-[#3a444e]"
-    : "features-btn-inactive bg-[#ede6d8] text-[#181d22] font-semibold border-[#232930]";
+  const inactiveBtnClass =
+    "features-btn-inactive bg-[#1b2229] text-[#f6f1e7] font-semibold border-[#3a444e]";
 
-  const textColor = isDark ? "#f6f1e7" : "#181d22";
-  const pillBg = isDark ? "#11161b" : "#fffefb";
-  const pillBorder = isDark
-    ? (isOpen ? "#4a5563" : "#3a444e")
-    : (isOpen ? "#181d22" : "#232930");
-  const liquidCircleBg = isDark ? "#182026" : "#ede6d8";
+  const textColor = "#f6f1e7";
+  const pillBg = "#11161b";
+  const pillBorder = isOpen ? "#4a5563" : "#3a444e";
+  const liquidCircleBg = "#182026";
 
   return (
     <motion.div
@@ -156,9 +143,7 @@ export function LiquidMorphFloatingMenu() {
             borderRadius: "50%",
             x: "-50%",
             backgroundColor: liquidCircleBg,
-            boxShadow: isDark
-              ? "0 -6px 20px rgba(246, 241, 231, 0.06)"
-              : "0 -6px 20px rgba(0, 0, 0, 0.05)",
+            boxShadow: "0 -6px 20px rgba(246, 241, 231, 0.06)",
           }}
           animate={{ bottom: isOpen ? "-20%" : "-240%" }}
           transition={{
