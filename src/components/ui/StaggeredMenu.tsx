@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
-import ThemeToggle from './sky-toggle';
 import { emitPortfolioEvent } from '@/lib/events';
 import { scrollToSection } from '@/lib/scroll';
 import './StaggeredMenu.css';
@@ -345,16 +344,6 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
         </div>
 
         <div className="sm-header-controls flex items-center">
-          <div
-            id="theme-toggle-anchor"
-            data-theme-toggle
-            className={`mr-6 sm:mr-10 md:mr-16 lg:mr-24 flex items-center transition-all duration-300 ${
-              open ? "opacity-0 pointer-events-none invisible" : "opacity-100 visible"
-            }`}
-            aria-hidden={open}
-          >
-            <ThemeToggle />
-          </div>
           <button
             ref={toggleBtnRef}
             className="sm-toggle"

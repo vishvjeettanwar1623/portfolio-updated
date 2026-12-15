@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import Lenis from "lenis";
@@ -7,7 +7,13 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 interface SmoothScrollContextType {
   lenis: Lenis | null;
-  scrollTo: (target: string | HTMLElement | number, options?: any) => void;
+  scrollTo: (target: string | HTMLElement | number, options?: Parameters<Lenis["scrollTo"]>[1]) => void;
+}
+
+let activeLenis: Lenis | null = null;
+
+export function getActiveLenis(): Lenis | null {
+  return activeLenis;
 }
 
 const SmoothScrollContext = createContext<SmoothScrollContextType>({
@@ -26,21 +32,24 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
 
     gsap.registerPlugin(ScrollTrigger);
 
-    // Initialize silky-smooth momentum Lenis scroll engine
+    // Initialize complete silky-smooth momentum scrolling across wheel, trackpad, touch, and anchors
     const lenis = new Lenis({
-      duration: 1.35,
+      lerp: 0.08,
+      duration: 1.25,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
-      wheelMultiplier: 0.95,
-      touchMultiplier: 1.4,
+      syncTouch: true,
+      anchors: true,
+      wheelMultiplier: 0.9,
+      touchMultiplier: 1.5,
     });
 
+    activeLenis = lenis;
     lenisRef.current = lenis;
     setLenisInstance(lenis);
 
-    // Synchronize Lenis scroll updates with GSAP ScrollTrigger
     lenis.on("scroll", ScrollTrigger.update);
 
     const updateTicker = (time: number) => {
@@ -54,13 +63,19 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       gsap.ticker.remove(updateTicker);
       lenis.destroy();
       lenisRef.current = null;
+      if (activeLenis === lenis) {
+        activeLenis = null;
+      }
     };
   }, []);
 
-  const scrollTo = (target: string | HTMLElement | number, options = {}) => {
+  const scrollTo = (
+    target: string | HTMLElement | number,
+    options?: Parameters<Lenis["scrollTo"]>[1]
+  ) => {
     if (lenisRef.current) {
       lenisRef.current.scrollTo(target, {
-        duration: 1.4,
+        duration: 1.35,
         easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         ...options,
       });
@@ -70,6 +85,8 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       } else if (typeof target === "string") {
         const el = document.querySelector(target);
         if (el) el.scrollIntoView({ behavior: "smooth" });
+      } else {
+        target.scrollIntoView({ behavior: "smooth" });
       }
     }
   };
