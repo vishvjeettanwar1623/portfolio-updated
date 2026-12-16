@@ -21,3 +21,27 @@ export default function NotFoundPage() {
             target="_blank"
             rel="noopener noreferrer"
             className={CONTACT_PILL}
+          >
+            {SITE_CONFIG.email}
+          </a>
+          <a
+            href={SITE_CONFIG.socials.linkedin.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={CONTACT_PILL}
+          >
+            LinkedIn
+          </a>
+          <a
+            href={SITE_CONFIG.socials.twitter.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={CONTACT_PILL}
+          >
+            Twitter / X
+          </a>
+        </>
+      }
+    />
+  );
+}
