@@ -13,7 +13,7 @@ export const PORTFOLIO_SECTIONS: readonly PortfolioSection[] = [
   { id: "achievements", label: "Achievements", tocName: "Achievements", ariaLabel: "View my achievements", skeletonType: "achievements" },
   { id: "about", label: "About", tocName: "About", ariaLabel: "Learn more about me", skeletonType: "about" },
   { id: "experience", label: "Journey", tocName: "Journey", ariaLabel: "View experience and leadership journey", skeletonType: "experience" },
-  { id: "github-activity", label: "Orbit", tocName: "Orbit", ariaLabel: "View Commit Orbit and open source telemetry" },
+  { id: "github-activity", label: "GitHub", tocName: "GitHub", ariaLabel: "View GitHub Activity and repositories" },
   { id: "contact", label: "Contact", tocName: "Contact", ariaLabel: "Get in touch" },
 ] as const;
 

@@ -83,3 +83,82 @@ export default function Home() {
               className={contactPillClass}
             >
               {SITE_CONFIG.email}
+            </a>
+            <a
+              href={SITE_CONFIG.socials.linkedin.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={contactPillClass}
+            >
+              LinkedIn
+            </a>
+            <a
+              href={SITE_CONFIG.socials.twitter.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={contactPillClass}
+            >
+              Twitter / X
+            </a>
+          </>
+        }
+      />
+    );
+  }
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <ClickSpark
+        sparkColor="#ff6a1a"
+        sparkSize={12}
+        sparkRadius={20}
+        sparkCount={10}
+        duration={500}
+      >
+      <main className="relative min-h-screen bg-background text-foreground selection:bg-molten/30">
+        <FallingLeavesEffect />
+        <Navbar />
+        <LiquidMorphFloatingMenu />
+        <JourneyScrollbar />
+
+        <HeroSection />
+        <VelocityMarquee />
+
+        <div className="relative w-full">
+          <div className="relative pt-24 pb-48 z-10 pointer-events-auto">
+            <LazyRender id="projects" skeletonType="projects">
+              <ProjectsSection />
+            </LazyRender>
+
+            <LazyRender>
+              <DesignsSection />
+            </LazyRender>
+          </div>
+        </div>
+
+        <LazyRender id="skills" skeletonType="skills">
+          <SkillsSection />
+        </LazyRender>
+
+        <LazyRender id="achievements" skeletonType="achievements">
+          <AchievementsSection />
+        </LazyRender>
+
+        <LazyRender id="about" skeletonType="about">
+          <AboutSection />
+        </LazyRender>
+
+        <LazyRender id="experience" skeletonType="experience">
+          <ExperienceSection />
+        </LazyRender>
+
+        <LazyRender id="github-activity">
+          <GitHubActivitySection />
+        </LazyRender>
+
+        <Footer />
+      </main>
+      </ClickSpark>
+    </MotionConfig>
+  );
+}
