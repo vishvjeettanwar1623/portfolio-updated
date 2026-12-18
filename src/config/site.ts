@@ -48,6 +48,8 @@ const SOCIALS = {
 } as const;
 
 export const SITE_CONFIG = {
+  /** Set to true to put the entire website into 404 / maintenance mode. */
+  maintenanceMode: false,
   name: "Vishvjeet Singh Tanwar",
   role: "Full-Stack & Web3 Systems Developer",
   badge: "Designer & Builder",
