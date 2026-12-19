@@ -52,3 +52,59 @@ const ACHIEVEMENT_ITEMS: AccordionGalleryItem[] = [
     image: "/assets/achievements/hackathon.jpg",
     label: "EduChain — 3rd Place",
     link: "https://www.linkedin.com/posts/vishvjeet-tanwar_hackathon-web3-educhain-activity-7308344042352746496-g1uL",
+  },
+];
+
+export function AchievementsSection() {
+  return (
+    <SectionWrapper
+      id="achievements"
+      className="bg-background py-20 md:py-28 overflow-hidden font-mono"
+    >
+      <div className="w-full max-w-7xl mx-auto px-4 md:px-8">
+        <div className="mb-14 text-center max-w-3xl mx-auto">
+          <div className="flex items-center justify-center gap-4">
+            <Trophy
+              className="w-10 h-10 md:w-12 md:h-12 text-fog flex-shrink-0"
+              aria-hidden="true"
+            />
+            <TextStaggerHover
+              as="h2"
+              className="text-4xl md:text-6xl font-normal uppercase tracking-[3px] md:tracking-[6px] text-fog font-[family-name:var(--font-audiowide)] drop-shadow-sm"
+            >
+              <TextStaggerHoverActive animation="top">
+                Achievements
+              </TextStaggerHoverActive>
+              <TextStaggerHoverHidden animation="bottom">
+                Achievements
+              </TextStaggerHoverHidden>
+            </TextStaggerHover>
+          </div>
+        </div>
+
+        <AccordionGallery
+          items={ACHIEVEMENT_ITEMS}
+          defaultIndex={2}
+          expandRatio={0.52}
+          trigger="hover"
+          accentColor="#ffffff"
+          overlayColor="#0b0b0c"
+          textColor="#ffffff"
+          grayscale={false}
+          showLabels
+          duration={0.6}
+          ease="power3.out"
+          parallax={0.5}
+          tilt={8}
+          stagger={0.06}
+          height={460}
+          gap={10}
+          radius={16}
+          orientation="horizontal"
+        />
+      </div>
+    </SectionWrapper>
+  );
+}
+
+export default AchievementsSection;
