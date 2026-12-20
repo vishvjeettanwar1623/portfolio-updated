@@ -1,6 +1,5 @@
 type PortfolioEvents = {
   portfolio_menu_toggle: { isOpen: boolean };
-  open_contact_pass: void;
 };
 
 export function emitPortfolioEvent<K extends keyof PortfolioEvents>(
