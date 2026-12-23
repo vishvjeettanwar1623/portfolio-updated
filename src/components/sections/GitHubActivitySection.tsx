@@ -102,7 +102,7 @@ export function GitHubActivitySection() {
   const [isLive, setIsLive] = useState(false);
   const [activeIdx, setActiveIdx] = useState(364);
   const [isDragging, setIsDragging] = useState(false);
-  const [liveStats, setLiveStats] = useState({ totalCommits: 640, streak: 24 });
+  const [liveStats, setLiveStats] = useState({ totalCommits: 764, streak: 2 });
   const [leetcode, setLeetcode] = useState<LeetCodeStats>({
     solved: 12,
     easy: 10,
@@ -111,8 +111,8 @@ export function GitHubActivitySection() {
     isLive: false,
   });
 
-  // Vinyl / chronograph physics state
-  const angleRef = useRef(0); // current wheel rotation in radians
+  // Vinyl / chronograph physics state — start pointing at the most recent day (today)
+  const angleRef = useRef(((1 / 365) * Math.PI * 2));
   const velRef = useRef(0); // angular velocity
   const draggingRef = useRef(false);
   const lastPtrAngleRef = useRef(0);
@@ -128,22 +128,50 @@ export function GitHubActivitySection() {
         if (!entry.isIntersecting) return;
         observer.disconnect();
 
-        fetch(`https://github-contributions-api.jogruber.de/v4/${SITE_CONFIG.socials.github.username}?y=last`)
-          .then((res) => res.json())
+        const loadFallbackGitHub = () =>
+          fetch("/data/github.json", { cache: "no-store" })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((payload) => {
+              const contribs = payload?.contributions;
+              if (!Array.isArray(contribs) || contribs.length === 0) return;
+              const sliced = contribs.slice(-365);
+              setDays(sliced);
+              const latestIdx = sliced.length - 1;
+              setActiveIdx(latestIdx);
+              activeIdxRef.current = latestIdx;
+              angleRef.current = -((latestIdx / sliced.length) * Math.PI * 2);
+              setLiveStats({
+                totalCommits:
+                  typeof payload?.totalCommits === "number"
+                    ? payload.totalCommits
+                    : sliced.reduce((sum: number, d: ContributionDay) => sum + (d.count || 0), 0),
+                streak: typeof payload?.streak === "number" ? payload.streak : 0,
+              });
+            })
+            .catch(() => {});
+
+        fetch(`https://github-contributions-api.jogruber.de/v4/${SITE_CONFIG.socials.github.username}?y=last`, {
+          cache: "no-store",
+        })
+          .then((res) => (res.ok ? res.json() : Promise.reject()))
           .then((payload) => {
             const contribs = payload?.contributions;
-            if (!Array.isArray(contribs) || contribs.length === 0) return;
+            if (!Array.isArray(contribs) || contribs.length === 0) {
+              return loadFallbackGitHub();
+            }
 
             const sliced = contribs.slice(-365);
+            const latestIdx = sliced.length - 1;
             setDays(sliced);
-            setActiveIdx(sliced.length - 1);
-            activeIdxRef.current = sliced.length - 1;
+            setActiveIdx(latestIdx);
+            activeIdxRef.current = latestIdx;
+            angleRef.current = -((latestIdx / sliced.length) * Math.PI * 2);
             setIsLive(true);
 
             const total =
               typeof payload?.total?.lastYear === "number"
                 ? payload.total.lastYear
-                : contribs.reduce((sum: number, d: ContributionDay) => sum + (d.count || 0), 0);
+                : sliced.reduce((sum: number, d: ContributionDay) => sum + (d.count || 0), 0);
 
             let streak = 0;
             for (let i = contribs.length - 1; i >= 0; i--) {
@@ -152,9 +180,11 @@ export function GitHubActivitySection() {
             }
             setLiveStats({ totalCommits: total, streak });
           })
-          .catch(() => {});
+          .catch(() => loadFallbackGitHub());
 
-        fetch(`https://api.github.com/users/${SITE_CONFIG.socials.github.username}/events/public`)
+        fetch(`https://api.github.com/users/${SITE_CONFIG.socials.github.username}/events/public`, {
+          cache: "no-store",
+        })
           .then((res) => res.json())
           .then((data) => {
             if (!Array.isArray(data)) return;
