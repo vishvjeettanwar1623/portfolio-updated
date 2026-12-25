@@ -17,13 +17,24 @@ export function FallingLeavesEffect({
   fullScreen = true,
 }: FallingLeavesEffectProps) {
   const [mounted, setMounted] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
   const { season } = useSeason();
 
   useEffect(() => {
     setMounted(true);
+    const update = () => {
+      setPastHero(window.scrollY > window.innerHeight * 0.55);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, []);
 
-  if (!mounted) return null;
+  if (!mounted || season === "off") return null;
 
   // Rich, visible autumn and molten leaf colors (warm maple red, molten orange, golden amber, russet)
   const leafColors = [
@@ -40,10 +51,13 @@ export function FallingLeavesEffect({
   // Winter snowflakes palette (crisp fog silver and pure white)
   const snowColors = ["#ffffff", "#eceff1", "#cfd4d9", "#e2e8f0"];
 
+  // Hidden on the hero so 100% of hero leaves/snow obey HeroWeatherCollision physics
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none select-none ${className}`}
+      className={`pointer-events-none select-none transition-opacity duration-500 ${
+        pastHero ? "opacity-100" : "opacity-0"
+      } ${className}`}
     >
       {season === "winter" ? (
         <Snowfall
