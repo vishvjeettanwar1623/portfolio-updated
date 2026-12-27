@@ -47,3 +47,45 @@ export function HeroSection() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.3, ease: EASE }}
+          className="flex flex-col items-start pointer-events-auto"
+        >
+          <ButtonWithIcon
+            label="EXPLORE WORKS"
+            onClick={() => scrollToSection("projects")}
+          />
+        </motion.div>
+      </div>
+
+      {/* Signature Draggable ID Card Lanyard (Right Rail) */}
+      <IDCardLanyard
+        name={SITE_CONFIG.name}
+        role={SITE_CONFIG.badge}
+        brand="VISHVJEET"
+        brandTagline="Designer & Developer"
+        pillars={["Design", "Code", "Ship"]}
+        location={SITE_CONFIG.location}
+        idNumber="VT-2026"
+        validThru="03/2005"
+        avatarUrl="/assets/img.png"
+        site={SITE_CONFIG.domain}
+        githubUrl={SITE_CONFIG.socials.github.href}
+        linkedinUrl={SITE_CONFIG.socials.linkedin.href}
+        twitterUrl={SITE_CONFIG.socials.twitter.href}
+        anchorX="82%"
+        anchorY={0}
+        ropeLength={263}
+        zIndex={25}
+        position="absolute"
+        showHint={false}
+      />
+
+      {/* Seamless Bottom Fade into the Diagonal Marquee Ribbon */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-background to-transparent z-[6]"
+      />
+    </section>
+  );
+}
+
+export default HeroSection;
