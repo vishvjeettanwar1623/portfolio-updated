@@ -67,7 +67,7 @@ export function Footer() {
     },
     {
       name: "Email me",
-      href: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(SITE_CONFIG.email)}`,
+      href: SITE_CONFIG.emailHref,
       icon: <Mail className="w-5 h-5" />,
       image: "/assets/socials/email_card.png",
     },

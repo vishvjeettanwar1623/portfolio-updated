@@ -48,7 +48,7 @@ interface LeetCodeStats {
   isLive: boolean;
 }
 
-const LEETCODE_USERNAME = "vishvjeet1623";
+const LEETCODE_USERNAME = SITE_CONFIG.socials.leetcode.username;
 
 function formatShortDate(iso: string) {
   return new Date(`${iso}T00:00:00`).toLocaleDateString("en-US", {

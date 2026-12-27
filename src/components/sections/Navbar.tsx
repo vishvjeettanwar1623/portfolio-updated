@@ -8,7 +8,7 @@ const socialItems = [
   { label: SITE_CONFIG.socials.github.label, link: SITE_CONFIG.socials.github.href },
   { label: SITE_CONFIG.socials.linkedin.label, link: SITE_CONFIG.socials.linkedin.href },
   { label: SITE_CONFIG.socials.resume.label, link: SITE_CONFIG.socials.resume.href },
-  { label: "Email me", link: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(SITE_CONFIG.email)}` },
+  { label: "Email me", link: SITE_CONFIG.emailHref },
 ];
 
 export function Navbar() {

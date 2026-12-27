@@ -10,7 +10,7 @@ import ClickSpark from "@/components/ui/ClickSpark";
 import { JourneyScrollbar } from "@/components/ui/JourneyScrollbar";
 import { LiquidMorphFloatingMenu } from "@/components/ui/liquid-morph-floating-menu";
 import { PageLoader } from "@/components/ui/PageLoader";
-import NotFound from "@/components/ui/not-found/NotFound";
+import { SiteNotFound } from "@/components/ui/not-found/NotFound";
 import { SITE_CONFIG } from "@/config/site";
 
 const ProjectsSection = dynamic(
@@ -64,47 +64,7 @@ export default function Home() {
   }, []);
 
   if (SITE_CONFIG.maintenanceMode) {
-    const contactPillClass =
-      "inline-flex h-[34px] items-center rounded-full bg-[var(--nf-button)] px-[15px] text-[13px] leading-none font-normal text-[color:var(--nf-ink)] no-underline [transition:background-color_0.2s_ease] hover:bg-[var(--nf-button-hover)]";
-    return (
-      <NotFound
-        code="404"
-        title="Page not found"
-        message="This page is currently under development"
-        homeHref="/"
-        homeLabel="Back to home"
-        accent="#ff6a1a"
-        theme="dark"
-        secondary={
-          <>
-            <a
-              href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(SITE_CONFIG.email)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={contactPillClass}
-            >
-              {SITE_CONFIG.email}
-            </a>
-            <a
-              href={SITE_CONFIG.socials.linkedin.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={contactPillClass}
-            >
-              LinkedIn
-            </a>
-            <a
-              href={SITE_CONFIG.socials.twitter.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={contactPillClass}
-            >
-              Twitter / X
-            </a>
-          </>
-        }
-      />
-    );
+    return <SiteNotFound />;
   }
 
   return (
@@ -116,12 +76,12 @@ export default function Home() {
         sparkCount={10}
         duration={500}
       >
-      <main className="relative min-h-screen bg-background text-foreground selection:bg-molten/30">
-        <PageLoader />
-        <FallingLeavesEffect />
-        <Navbar />
-        <LiquidMorphFloatingMenu />
-        <JourneyScrollbar />
+        <main className="relative min-h-screen bg-background text-foreground selection:bg-molten/30">
+          <PageLoader />
+          <FallingLeavesEffect />
+          <Navbar />
+          <LiquidMorphFloatingMenu />
+          <JourneyScrollbar />
 
           <HeroSection />
           <VelocityMarquee />

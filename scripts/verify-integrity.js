@@ -44,8 +44,6 @@ const seasonContent = fs.readFileSync(seasonPath, 'utf8');
 assert(seasonContent.includes('SeasonProvider'), 'SeasonProvider must be exported');
 assert(seasonContent.includes('useSeason'), 'useSeason hook must be exported');
 
-const cardPath = path.join(__dirname, '..', 'src', 'components', 'ui', 'BoardingPassCard.tsx');
-assert(fs.existsSync(cardPath), 'src/components/ui/BoardingPassCard.tsx must exist');
 const leavesPath = path.join(__dirname, '..', 'src', 'components', 'ui', 'FallingLeavesEffect.tsx');
 assert(fs.existsSync(leavesPath), 'src/components/ui/FallingLeavesEffect.tsx must exist');
 console.log('  ✓ Single-source modules, event bus, SeasonContext, and shared components verified');
@@ -87,7 +85,15 @@ const deadFiles = [
   'src/components/ui/GlassRain.tsx',
   'src/components/ui/SoundToggle.tsx',
   'src/components/ui/SwarmMotionButton.tsx',
-  'src/config/maintenance.ts'
+  'src/config/maintenance.ts',
+  'src/components/ui/FlowingMenu.tsx',
+  'src/components/ui/FlowingMenu.css',
+  'src/components/ui/HeroHairlineFigure.tsx',
+  'src/components/ui/layered-text.tsx',
+  'src/components/ui/ghost-404-page.tsx',
+  'src/components/ui/PageMinimap.tsx',
+  'src/components/ui/progressive-carousel.tsx',
+  'src/components/ui/BoardingPassCard.tsx'
 ];
 
 for (const dead of deadFiles) {

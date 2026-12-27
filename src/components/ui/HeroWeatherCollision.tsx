@@ -117,8 +117,6 @@ export function HeroWeatherCollision({
 
     // Separate occupancy layer for gently piled particles (doesn't mutate base letter mask)
     let pile = new Uint8Array(0);
-    let pileW = 0;
-    let pileH = 0;
 
     let ptrX = -9999;
     let ptrY = -9999;
@@ -140,16 +138,7 @@ export function HeroWeatherCollision({
     const syncPile = (m: HeroTextMask | null) => {
       if (m === lastMaskRef) return;
       lastMaskRef = m;
-      if (m) {
-        pileW = m.width;
-        pileH = m.height;
-        pile = new Uint8Array(pileW * pileH);
-      } else {
-        pileW = 0;
-        pileH = 0;
-        pile = new Uint8Array(0);
-      }
-      // Release any previously settled particles if layout resized
+      pile = m ? new Uint8Array(m.width * m.height) : new Uint8Array(0);
       for (const p of particles) {
         p.state = "falling";
         p.solidSlot = -1;

@@ -92,34 +92,6 @@
   }
 }
 
-/* Light theme = Fog Silver ground, Gunmetal ink, Molten accent */
-:root {
-  --background: #dfe3e6;
-  --foreground: #11161b;
-  --text-primary: #11161b;
-  --text-secondary: #55616b;
-  --accent: #d9480f;
-  --selection: rgba(217, 72, 15, 0.28);
-
-  --card: 200 14% 94%;
-  --card-foreground: 210 24% 9%;
-  --card-hsl: 200 14% 94%;
-  --card-foreground-hsl: 210 24% 9%;
-  --popover: 200 14% 94%;
-  --popover-hsl: 200 14% 94%;
-  --popover-foreground-hsl: 210 24% 9%;
-  --destructive: 12 85% 42%;
-  --destructive-hsl: 12 85% 42%;
-  --destructive-foreground-hsl: 0 0% 98%;
-  --border: 205 12% 76%;
-  --border-hsl: 205 12% 76%;
-  --input: 205 12% 76%;
-  --input-hsl: 205 12% 76%;
-  --ring: 18 92% 48%;
-  --ring-hsl: 18 92% 48%;
-  --radius: 0.5rem;
-}
-
 :root,
 [data-theme="dark"] {
   --background: #11161b;

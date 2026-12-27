@@ -16,6 +16,7 @@ export interface BoardingPassLink {
 }
 
 const EMAIL = "sbvj727@gmail.com";
+const EMAIL_HREF = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(EMAIL)}`;
 
 const SOCIALS = {
   github: {
@@ -61,6 +62,7 @@ export const SITE_CONFIG = {
   base: "DEL",
   destination: "GLOBAL",
   email: EMAIL,
+  emailHref: EMAIL_HREF,
   socials: SOCIALS,
   boardingPassLinks: [
     {

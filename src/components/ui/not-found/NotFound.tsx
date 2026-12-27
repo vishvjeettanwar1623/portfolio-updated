@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import Link from 'next/link';
 import { createField } from './field';
+import { SITE_CONFIG } from '@/config/site';
 
 export interface NotFoundProps {
   code?: string;
@@ -156,5 +157,50 @@ const NotFound = ({
     </div>
   );
 };
+
+const CONTACT_PILL =
+  'inline-flex h-[34px] items-center rounded-full bg-[var(--nf-button)] px-[15px] text-[13px] leading-none font-normal text-[color:var(--nf-ink)] no-underline [transition:background-color_0.2s_ease] hover:bg-[var(--nf-button-hover)]';
+
+export function SiteNotFound() {
+  return (
+    <NotFound
+      code="404"
+      title="Page not found"
+      message="This page is currently under development"
+      homeHref="/"
+      homeLabel="Back to home"
+      accent="#ff6a1a"
+      theme="dark"
+      secondary={
+        <>
+          <a
+            href={SITE_CONFIG.emailHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={CONTACT_PILL}
+          >
+            {SITE_CONFIG.email}
+          </a>
+          <a
+            href={SITE_CONFIG.socials.linkedin.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={CONTACT_PILL}
+          >
+            LinkedIn
+          </a>
+          <a
+            href={SITE_CONFIG.socials.twitter.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={CONTACT_PILL}
+          >
+            Twitter / X
+          </a>
+        </>
+      }
+    />
+  );
+}
 
 export default NotFound;
