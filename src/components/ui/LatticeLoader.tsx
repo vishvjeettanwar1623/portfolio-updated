@@ -178,19 +178,24 @@ export default function LatticeLoader({
     if (timerRef.current) timerRef.current.textContent = fmt(ds);
   };
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (elapsed != null) {
       paint(Math.round(elapsed * 10));
       return undefined;
     }
     if (status !== 'working') return undefined;
+
     const startedAt = performance.now();
-    paint(0);
-    const id = setInterval(
-      () => paint(Math.floor((performance.now() - startedAt) / 100)),
-      100
-    );
-    return () => clearInterval(id);
+    let rafId = 0;
+
+    const tick = () => {
+      const ds = Math.max(0, Math.floor((performance.now() - startedAt) / 100));
+      paint(ds);
+      rafId = requestAnimationFrame(tick);
+    };
+
+    tick();
+    return () => cancelAnimationFrame(rafId);
   }, [status, elapsed]);
 
   useEffect(() => {

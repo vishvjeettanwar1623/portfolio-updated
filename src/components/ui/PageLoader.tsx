@@ -21,6 +21,7 @@ export function PageLoader() {
     };
 
     const waitForFullLoad = async () => {
+      const startedAt = performance.now();
       const windowLoaded =
         document.readyState === 'complete'
           ? Promise.resolve()
@@ -32,11 +33,16 @@ export function PageLoader() {
         ? document.fonts.ready.catch(() => {})
         : Promise.resolve();
 
-      // Wait for full page assets + fonts, with a 6s safety cap so it can never hang
       await Promise.race([
         Promise.all([windowLoaded, fontsReady]),
         new Promise<void>((resolve) => setTimeout(resolve, 6000)),
       ]);
+
+      // Ensure the stopwatch counts visibly before freezing on "Ready in"
+      const remaining = 450 - (performance.now() - startedAt);
+      if (remaining > 0) {
+        await new Promise<void>((resolve) => setTimeout(resolve, remaining));
+      }
 
       markReady();
     };
