@@ -391,29 +391,11 @@ function WarRoomSpatialCanvas({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
-      className={`relative w-full h-[600px] sm:h-[700px] lg:h-[760px] overflow-hidden select-none touch-none ${
+      className={`relative w-full h-[600px] sm:h-[700px] lg:h-[760px] overflow-visible select-none touch-none ${
         isDragging ? "cursor-grabbing" : "cursor-grab"
       }`}
     >
-      {/* Seamless Edge Vignettes (Invisible Border Fade into Page Background) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-background to-transparent z-20"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-background to-transparent z-20"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-background to-transparent z-20"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-background to-transparent z-20"
-      />
-
-      {/* Live Single String Connection to WORK PORTFOLIO Heading */}
+      {/* Live Single String Connection to WORK PORTFOLIO Heading (Unmasked so top anchor stays crisp) */}
       <svg
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 w-full h-full z-30 overflow-visible"
@@ -427,6 +409,19 @@ function WarRoomSpatialCanvas({
         <circle cx={wrapWidth / 2} cy={0} r={3.5} fill="#ff6a1a" />
         <motion.circle cx={pinCx} cy={pinCy} r={4} fill="#ff6a1a" stroke="#11161b" strokeWidth={1.5} />
       </svg>
+
+      {/* True Alpha-Masked Viewport: Erases All 4 Edges & Corners Completely */}
+      <div
+        className="absolute inset-0 overflow-hidden"
+        style={{
+          maskImage:
+            "linear-gradient(to right, transparent 0%, #000 11%, #000 89%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 10%, #000 88%, transparent 100%)",
+          maskComposite: "intersect",
+          WebkitMaskImage:
+            "linear-gradient(to right, transparent 0%, #000 11%, #000 89%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 10%, #000 88%, transparent 100%)",
+          WebkitMaskComposite: "source-in",
+        }}
+      >
 
         {/* GPU-Transformed World Layer (Dot Grid Moves with Transform — Zero Paint Thrash) */}
         <motion.div
@@ -528,6 +523,7 @@ function WarRoomSpatialCanvas({
             );
           })}
         </motion.div>
+      </div>
     </div>
   );
 }
