@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import { useSeason } from "@/context/SeasonContext";
-import type { HeroTextMask } from "@/components/ui/HeroParticleField";
+import type { HeroTextMask, LiquidImpulse } from "@/components/ui/LiquidParticleName";
 
 const SNOW_COLORS = ["#ffffff", "#eceff1", "#cfd4d9", "#e2e8f0"];
 const LEAF_COLORS = [
@@ -87,8 +87,10 @@ function drawLeaf(
  */
 export function HeroWeatherCollision({
   maskRef,
+  impulseQueueRef,
 }: {
   maskRef: React.MutableRefObject<HeroTextMask | null>;
+  impulseQueueRef?: React.MutableRefObject<LiquidImpulse[]>;
 }) {
   const { season } = useSeason();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -244,9 +246,9 @@ export function HeroWeatherCollision({
       const m = maskRef.current;
       syncPile(m);
 
-      // Scroll dispersion releases all settled snow/leaves so they fall with the letters
+      // Liquid ink is visible from frame 1; release settled leaves/snow when scrolling disperses the name
       const scrollRatio = window.scrollY / Math.max(1, window.innerHeight * 0.78);
-      const maskActive = m !== null && introElapsed > 2.35 && scrollRatio < 0.12;
+      const maskActive = m !== null && introElapsed > 0.35 && scrollRatio < 0.12;
 
       // Count current settled particles
       let settledCount = 0;
@@ -266,6 +268,10 @@ export function HeroWeatherCollision({
 
         if (p.state === "settled") {
           p.age += 0.016;
+          // Gentle buoyancy bob/tilt for autumn leaves resting on liquid ink
+          if (!isWinter) {
+            p.rot += Math.sin(clock * 1.8 + p.swayPhase) * 0.0045;
+          }
 
           // Release if scrolling away or cursor sweeps near this resting particle
           let knock = !maskActive || p.age > p.maxRestAge;
@@ -336,6 +342,18 @@ export function HeroWeatherCollision({
               }
 
               if (hitY !== -1) {
+                // Send real splash ripples into the liquid ink when Winter/Rain drops hit
+                if (isWinter && impulseQueueRef?.current && impulseQueueRef.current.length < 18) {
+                  impulseQueueRef.current.push({
+                    x: hitX,
+                    y: hitY,
+                    vx: p.vx * 1.4,
+                    vy: Math.max(1.8, p.vy * 1.8),
+                    radius: Math.max(18, p.size * 3.8),
+                    strength: 0.75,
+                  });
+                }
+
                 // Inspect slopes left and right (1..3px wide to catch gentle & steep V walls)
                 let slideDir = 0;
                 const canDownLeft =
@@ -423,7 +441,7 @@ export function HeroWeatherCollision({
       window.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerleave", onPointerLeave);
     };
-  }, [season, maskRef]);
+  }, [season, maskRef, impulseQueueRef]);
 
   if (season !== "winter" && season !== "autumn") return null;
 
