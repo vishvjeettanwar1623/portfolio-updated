@@ -55,9 +55,7 @@ export function JourneyScrollbar() {
   };
 
   return (
-    <aside
-      className="journey-scrollbar fixed right-6 sm:right-8 top-1/2 -translate-y-1/2 z-20 hidden md:flex flex-col items-end select-none pointer-events-auto font-mono transition-opacity duration-300"
-    >
+    <aside className="journey-scrollbar fixed right-6 sm:right-8 top-1/2 -translate-y-1/2 z-20 hidden md:flex flex-col items-end select-none pointer-events-auto font-mono transition-opacity duration-300">
       <div className="flex flex-col items-end space-y-3.5">
         {TOC_SECTIONS.map((section) => {
           const isActive = section.id === activeSection;
@@ -76,7 +74,6 @@ export function JourneyScrollbar() {
               onMouseLeave={() => setHoveredSection(null)}
               className="group flex items-center justify-end gap-2.5 h-4 text-right cursor-pointer focus:outline-none"
             >
-              {/* Section Name Label (Smooth unmasking for active/hovered items) */}
               <AnimatePresence>
                 {isExpanded && (
                   <motion.span
@@ -95,7 +92,6 @@ export function JourneyScrollbar() {
                 )}
               </AnimatePresence>
 
-              {/* Minimalist Architectural Hairline Indicator Tick */}
               <motion.div
                 animate={{
                   width: isActive ? 22 : isHovered ? 14 : 6,
@@ -103,9 +99,7 @@ export function JourneyScrollbar() {
                 }}
                 transition={{ type: "spring", stiffness: 380, damping: 26 }}
                 className={`h-[1.5px] rounded-full transition-colors duration-300 ${
-                  isActive
-                    ? "bg-molten"
-                    : "bg-foreground"
+                  isActive ? "bg-molten" : "bg-foreground"
                 }`}
               />
             </button>
@@ -117,4 +111,3 @@ export function JourneyScrollbar() {
 }
 
 export default JourneyScrollbar;
-
