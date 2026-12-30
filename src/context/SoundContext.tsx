@@ -1,8 +1,8 @@
-﻿"use client";
+"use client";
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
 
-type SoundType = "click" | "switch" | "hover" | "expand" | "close" | "theme";
+type SoundType = "click" | "switch" | "hover" | "expand" | "close" | "theme" | "drop";
 
 interface SoundContextType {
   isSoundEnabled: boolean;
@@ -192,6 +192,28 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
             gain.connect(ctx.destination);
             osc.start(now);
             osc.stop(now + 0.12);
+            break;
+          }
+
+          case "drop": {
+            // Soft damped liquid ink-drop / ripple resonance
+            const osc = ctx.createOscillator();
+            const filter = ctx.createBiquadFilter();
+            const gain = ctx.createGain();
+            const pitch = 290 + Math.random() * 140;
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(pitch, now);
+            osc.frequency.exponentialRampToValueAtTime(pitch * 1.95, now + 0.075);
+            filter.type = "lowpass";
+            filter.frequency.setValueAtTime(950, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.08, now + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.17);
             break;
           }
         }
